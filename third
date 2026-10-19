@@ -2,8 +2,8 @@
 # Database (PostgreSQL)
 # ============================================================================
 POSTGRES_DB=tutor_db
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
+POSTGRES_USER=a5cecc45-fb9b-4859-ade8-7534cb723de9
+POSTGRES_PASSWORD=REDACTED
 POSTGRES_PORT=5432
 DATABASE_URL=postgresql://postgres:postgres@postgres:5432/tutor_db
 

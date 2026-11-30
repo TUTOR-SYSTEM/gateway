@@ -74,7 +74,7 @@ describe('AuthController', () => {
       expect(cookie).toHaveBeenCalledWith(
         'refresh_token',
         'RT',
-        expect.objectContaining({ httpOnly: true, path: '/auth' }),
+        expect.objectContaining({ httpOnly: true, path: '/api/auth' }),
       );
     });
 
@@ -109,7 +109,7 @@ describe('AuthController', () => {
       expect(cookie).toHaveBeenCalledWith(
         'refresh_token',
         'RT2',
-        expect.objectContaining({ httpOnly: true, path: '/auth' }),
+        expect.objectContaining({ httpOnly: true, path: '/api/auth' }),
       );
     });
 

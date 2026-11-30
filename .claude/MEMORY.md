@@ -85,7 +85,7 @@ owning service's `*.service.ts` behind a `@MessagePattern`. All three downstream
 bun start:dev / start:debug / build / start:prod
 bun run lint / lint:check / format / format:check
 bun run test / test:watch / test:cov / test:e2e / test:debug   # Jest only — no Bun test runner
-bun compose:up / compose:down            # RabbitMQ only (Postgres/Redis are for the other 3 services)
+bun compose:up / compose:down            # runs docker-compose.system.yml (full shared stack, incl. gateway)
 bun podman:up / podman:down / podman:logs
 ```
 

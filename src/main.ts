@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { Logger } from '@nestjs/common';
+import { Logger, RequestMethod } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -16,6 +16,19 @@ async function bootstrap() {
   }
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
+  });
+
+  app.setGlobalPrefix('api', {
+    exclude: [
+      {
+        path: 'health',
+        method: RequestMethod.ALL,
+      },
+      {
+        path: 'api-docs',
+        method: RequestMethod.ALL,
+      },
+    ],
   });
 
   const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 1);

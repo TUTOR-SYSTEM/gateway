@@ -78,6 +78,13 @@
       "when": 1795519369018,
       "tag": "0010_must_change_password",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796052746997,
+      "tag": "0011_consolidate_user_tutor_schema",
+      "breakpoints": true
     }
   ]
 }

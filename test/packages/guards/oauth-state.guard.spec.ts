@@ -34,7 +34,7 @@ describe('GW3-05 OAuth state (anti-CSRF)', () => {
     expect(r.cookie).toHaveBeenCalledWith(
       'oauth_state_google',
       options.state,
-      expect.objectContaining({ httpOnly: true, sameSite: 'lax', path: '/auth' }),
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax', path: '/api/auth' }),
     );
   });
 
@@ -46,7 +46,7 @@ describe('GW3-05 OAuth state (anti-CSRF)', () => {
       guard.canActivate(ctx({ headers: {}, query: { state: 'abc', code: 'x' } }, r)),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(passport).not.toHaveBeenCalled();
-    expect(r.clearCookie).toHaveBeenCalledWith('oauth_state_google', { path: '/auth' });
+    expect(r.clearCookie).toHaveBeenCalledWith('oauth_state_google', { path: '/api/auth' });
   });
 
   it('callback: rejects a state that does not match the cookie (login CSRF)', async () => {

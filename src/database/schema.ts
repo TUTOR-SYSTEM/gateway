@@ -46,7 +46,12 @@ export const assignmentStatusEnum = pgEnum('assignment_status', [
   'OVERDUE',
   'IN_PROGRESS',
 ]);
-export const exerciseStatusEnum = pgEnum('exercise_status', ['SUBMITTED', 'GRADED', 'RESUBMIT']);
+export const exerciseStatusEnum = pgEnum('exercise_status', [
+  'ASSIGNED',
+  'SUBMITTED',
+  'GRADED',
+  'RESUBMIT',
+]);
 export const tuitionStatusEnum = pgEnum('tuition_status', ['PAID', 'UNPAID', 'OVERDUE']);
 export const aiMessageRoleEnum = pgEnum('ai_message_role', ['USER', 'ASSISTANT']);
 export const conversationTypeEnum = pgEnum('conversation_type', ['DIRECT', 'GROUP', 'CLASS']);
@@ -226,7 +231,7 @@ export const curriculums = pgTable('curriculums', {
     .references(() => users.id, { onDelete: 'cascade' }),
   gradesId: uuid('grade_id').references(() => grades.id, { onDelete: 'cascade' }),
   subject: varchar('title', { length: 255 }).notNull(),
-  code: varchar('code', { length: 6 }).notNull(),
+  code: varchar('code', { length: 10 }).notNull(),
   grade: varchar('grade', { length: 2 }).notNull(),
   courseTime: varchar('courseTime').notNull(),
   description: text('description'),
@@ -333,27 +338,36 @@ export const attendances = pgTable(
   ],
 );
 
-export const exercise = pgTable('exercises', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  lessonId: uuid('lesson_id').references(() => lessons.id, { onDelete: 'set null' }),
-  sessionId: uuid('session_id').references(() => sessions.id, { onDelete: 'set null' }),
-  tutorId: uuid('tutor_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  studentId: uuid('student_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  issueUrls: jsonb('issue_urls').$type<{ name: string; url: string; key: string }[]>().default([]),
-  exerciseUrls: jsonb('exercise_urls')
-    .$type<{ name: string; url: string; key: string }[]>()
-    .default([]),
-  status: exerciseStatusEnum('status').default('SUBMITTED').notNull(),
-  score: numeric('score', { precision: 5, scale: 2 }),
-  comment: text('comment'),
-  gradedAt: timestamp('graded_at'),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+export const exercise = pgTable(
+  'exercises',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    lessonId: uuid('lesson_id').references(() => lessons.id, { onDelete: 'set null' }),
+    sessionId: uuid('session_id').references(() => sessions.id, { onDelete: 'set null' }),
+    tutorId: uuid('tutor_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    studentId: uuid('student_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    issueUrls: jsonb('issue_urls')
+      .$type<{ name: string; url: string; key: string }[]>()
+      .default([]),
+    exerciseUrls: jsonb('exercise_urls')
+      .$type<{ name: string; url: string; key: string }[]>()
+      .default([]),
+    answerKeyUrls: jsonb('answer_key_urls')
+      .$type<{ name: string; url: string; key: string }[]>()
+      .default([]),
+    status: exerciseStatusEnum('status').default('SUBMITTED').notNull(),
+    score: numeric('score', { precision: 5, scale: 2 }),
+    comment: text('comment'),
+    gradedAt: timestamp('graded_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex('exercises_session_id_student_id_key').on(t.sessionId, t.studentId)],
+);
 
 export const conversations = pgTable('conversations', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -602,4 +616,34 @@ export const apiCatalog = pgTable('api_catalog', {
   sends: jsonb('sends').$type<unknown[]>().default([]).notNull(),
   order: jsonb('order').$type<string[]>().default([]).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// ─── Tutor settings (owner: TUTOR) ──────────────────────────────────
+export const tutorSettings = pgTable('tutor_settings', {
+  tutorId: uuid('tutor_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  sessionDurationMinutes: integer('session_duration_minutes').notNull().default(90),
+  defaultFee: numeric('default_fee', { precision: 14, scale: 2 }).notNull().default('250000'),
+  timezone: varchar('timezone', { length: 64 }).notNull().default('hanoi'),
+  workHoursStart: varchar('work_hours_start', { length: 5 }).notNull().default('08:00'),
+  workHoursEnd: varchar('work_hours_end', { length: 5 }).notNull().default('21:00'),
+  remindStudents: boolean('remind_students').notNull().default(true),
+  allowOnlineBooking: boolean('allow_online_booking').notNull().default(true),
+  autoInvoiceMonthly: boolean('auto_invoice_monthly').notNull().default(false),
+  breakBetweenSessions: boolean('break_between_sessions').notNull().default(false),
+  updatedAt: timestamp('updated_at', { precision: 6 }).defaultNow().notNull(),
+});
+
+export const tutorPaymentSettings = pgTable('tutor_payment_settings', {
+  tutorId: uuid('tutor_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  bankName: varchar('bank_name', { length: 100 }).notNull().default(''),
+  accountHolder: varchar('account_holder', { length: 255 }).notNull().default(''),
+  accountNumber: varchar('account_number', { length: 30 }).notNull().default(''),
+  branch: varchar('branch', { length: 255 }).notNull().default(''),
+  autoPaymentReminder: boolean('auto_payment_reminder').notNull().default(true),
+  electronicReceipt: boolean('electronic_receipt').notNull().default(false),
+  updatedAt: timestamp('updated_at', { precision: 6 }).defaultNow().notNull(),
 });

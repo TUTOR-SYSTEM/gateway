@@ -38,7 +38,7 @@ describe('AuthController sessions (refresh cookie, logout)', () => {
     expect(res.cookie).toHaveBeenCalledWith(
       'refresh_token',
       'RT',
-      expect.objectContaining({ httpOnly: true, sameSite: 'lax', path: '/auth', maxAge: 600_000 }),
+      expect.objectContaining({ httpOnly: true, sameSite: 'lax', path: '/api/auth', maxAge: 600_000 }),
     );
   });
 
@@ -76,7 +76,7 @@ describe('AuthController sessions (refresh cookie, logout)', () => {
     expect(result).toEqual({ message: 'Logged out' });
     expect(res.clearCookie).toHaveBeenCalledWith(
       'refresh_token',
-      expect.objectContaining({ path: '/auth' }),
+      expect.objectContaining({ path: '/api/auth' }),
     );
   });
 });

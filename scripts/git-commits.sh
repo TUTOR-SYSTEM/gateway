@@ -3,7 +3,7 @@
 # `docker compose build` stamps the right commit into every image.
 #
 # Usage (from the gateway directory):
-#   eval "$(scripts/git-commits.sh)" && docker compose up -d --build
+#   eval "$(scripts/git-commits.sh)" && docker compose -f docker-compose.system.yml up -d --build
 #
 # A repo that is missing or not a git checkout gets "unknown".
 set -euo pipefail

@@ -27,12 +27,14 @@ import type { JwtGuardUser } from '@packages/guards/jwt-auth.guard';
 import { ZodValidationPipe } from '@packages/pipes';
 import {
   createManagedUserSchema,
+  createParentSchema,
   updateManagedUserSchema,
   updateManagedStudentSchema,
   listManagedUsersQuerySchema,
   setManagedPasswordSchema,
   type SetManagedPasswordDto,
   type CreateManagedUserDto,
+  type CreateParentDto,
   type UpdateManagedUserDto,
   type UpdateManagedStudentDto,
   type ListManagedUsersQueryDto,
@@ -220,6 +222,23 @@ export class AdminController {
   }
 
   // ─── Parents ───────────────────────────────────────────────────────
+  @Post('parents')
+  @HttpCode(StatusCodes.CREATED)
+  @ApiOperation({ summary: 'Create parent', description: 'Create a new PARENT account (admin only)' })
+  @ApiBody({ schema: CREATE_ACCOUNT_BODY_SCHEMA })
+  @SwaggerResponse({ status: 201, description: 'Parent created' })
+  createParent(
+    @Body(new ZodValidationPipe(createParentSchema)) dto: CreateParentDto,
+    @CurrentUser() currentUser: JwtGuardUser,
+  ) {
+    return this.rmqProducer.send(
+      'admin.createParent',
+      { ...dto, actorId: currentUser.id, actorRole: currentUser.role },
+      30000,
+      0,
+    );
+  }
+
   @Get('parents')
   @HttpCode(StatusCodes.OK)
   @ApiOperation({ summary: 'List parents', description: 'Paginated list of parent accounts (admin only)' })

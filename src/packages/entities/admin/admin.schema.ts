@@ -72,6 +72,35 @@ export const createManagedUserSchema = z
     if (data.password !== undefined) refinePassword(data.password, ctx);
   });
 
+/** Create a parent account — no subjects/school (tutor-only); email OR phone is required. */
+export const createParentSchema = z
+  .object({
+    email: z.string().trim().email({ message: 'Invalid email address' }).optional(),
+    firstName: z
+      .string({ message: 'First name is required' })
+      .trim()
+      .min(2, { message: 'First name must be at least 2 characters' })
+      .max(100, { message: 'First name must be at most 100 characters' }),
+    lastName: z
+      .string({ message: 'Last name is required' })
+      .trim()
+      .min(2, { message: 'Last name must be at least 2 characters' })
+      .max(100, { message: 'Last name must be at most 100 characters' }),
+    password: z
+      .string({ message: ERROR_MESSAGES.AUTH_PASSWORD_REQUIRED })
+      .min(8, { message: ERROR_MESSAGES.AUTH_PASSWORD_MIN })
+      .max(MANAGED_PASSWORD_MAX_LENGTH, { message: ERROR_MESSAGES.MANAGED_PASSWORD_MAX })
+      .optional(),
+    phone: z.string().trim().min(1).max(20, { message: 'Phone must be at most 20 characters' }).optional(),
+  })
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.password !== undefined) refinePassword(data.password, ctx);
+    if (!data.email && !data.phone) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Email or phone is required', path: ['phone'] });
+    }
+  });
+
 /** Update a tutor or student account — every field optional, no password here. */
 export const updateManagedUserSchema = z
   .object({

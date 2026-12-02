@@ -9,6 +9,7 @@ import { ErrorInterceptor } from '@packages/interceptor';
 import { HttpExceptionFilter } from '@packages/filters';
 import { requestContextMiddleware } from '@packages/context/request-context.middleware';
 import { securityHeaders } from '@packages/helpers/security-headers.helper';
+import { logDevConnectivity } from '@packages/helpers/dev-connectivity.helper';
 
 async function bootstrap() {
   if (!process.env.RPC_ACTOR_SECRET?.trim()) {
@@ -104,5 +105,6 @@ async function bootstrap() {
   const port = process.env.PORT ?? 8888;
   await app.listen(port);
   Logger.log(`[GATEWAY] listening on port ${port}`, 'Bootstrap');
+  void logDevConnectivity();
 }
 void bootstrap();

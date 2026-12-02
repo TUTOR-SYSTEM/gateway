@@ -103,7 +103,8 @@ bun podman:down           # Podman Compose down
 bun run db:generate       # Generate migration SQL from schema changes
 bun run db:migrate        # Run pending migrations
 bun run db:push           # Push schema directly (dev only)
-bun run db:studio         # Open Drizzle Studio
+bun run db:studio         # Open Prisma Studio (prisma/schema.prisma, introspected from the DB)
+bun run db:pull           # Re-introspect the DB into prisma/schema.prisma (run after db:migrate/db:push)
 ```
 
 Gateway must run alongside `user` (and, once wired, `tutor-service`/`third-service`) with

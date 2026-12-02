@@ -1,0 +1,604 @@
+datasource db {
+  provider = "postgresql"
+}
+
+model ai_messages {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String          @db.Uuid
+  role       ai_message_role
+  content    String
+  created_at DateTime        @default(now()) @db.Timestamp(6)
+  users      users           @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ai_messages_user_id_users_id_fk")
+
+  @@index([user_id, created_at])
+}
+
+model api_catalog {
+  scan_id    String   @id
+  scanned_at String
+  commits    Json     @default("{}")
+  branches   Json     @default("{}")
+  services   Json     @default("{}")
+  sends      Json     @default("[]")
+  order      Json     @default("[]")
+  created_at DateTime @default(now()) @db.Timestamp(6)
+}
+
+model api_route_results {
+  route_id   String     @id
+  status     String     @default("todo")
+  doc        Json       @default("{}")
+  updated_by String?    @db.Uuid
+  updated_at DateTime   @default(now()) @db.Timestamp(6)
+  api_routes api_routes @relation(fields: [route_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "api_route_results_route_id_api_routes_id_fk")
+  users      users?     @relation(fields: [updated_by], references: [id], onUpdate: NoAction, map: "api_route_results_updated_by_users_id_fk")
+}
+
+model api_routes {
+  id                String             @id
+  scan_id           String
+  key               String             @unique(map: "api_routes_key_unique")
+  svc               String
+  module            String
+  type              String
+  method            String
+  path              String
+  handler           String             @default("")
+  file              String             @default("")
+  line              Int?
+  auth              String             @default("")
+  dto               String             @default("")
+  dev               Boolean            @default(false)
+  flags             Json               @default("[]")
+  details           Json               @default("{}")
+  created_at        DateTime           @default(now()) @db.Timestamp(6)
+  api_route_results api_route_results?
+
+  @@index([svc, module])
+}
+
+model attendances {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  session_id     String         @db.Uuid
+  student_id     String         @db.Uuid
+  present        Boolean        @default(false)
+  note           String?
+  created_at     DateTime       @default(now()) @db.Timestamp(6)
+  updated_at     DateTime       @default(now()) @db.Timestamp(6)
+  class_sessions class_sessions @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "attendances_session_id_class_sessions_id_fk")
+  users          users          @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "attendances_student_id_users_id_fk")
+
+  @@unique([session_id, student_id], map: "attendances_session_student_unique")
+}
+
+model chapters {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  curriculum_id String      @db.Uuid
+  title         String      @db.VarChar(255)
+  description   String?
+  order         Int?        @default(0)
+  created_at    DateTime    @default(now()) @db.Timestamp(6)
+  updated_at    DateTime    @default(now()) @db.Timestamp(6)
+  curriculums   curriculums @relation(fields: [curriculum_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "chapters_curriculum_id_curriculums_id_fk")
+  lessons       lessons[]
+}
+
+model class_sessions {
+  id                                         String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id                                   String               @db.Uuid
+  lesson_id                                  String?              @db.Uuid
+  tutor_id                                   String?              @db.Uuid
+  title                                      String?              @db.VarChar(255)
+  description                                String?
+  session_number                             Int
+  lession_id                                 String?              @db.Uuid
+  theory_urls                                Json?                @default("[]")
+  exercise_urls                              Json?                @default("[]")
+  start_at                                   DateTime             @db.Timestamptz(6)
+  end_at                                     DateTime             @db.Timestamptz(6)
+  location                                   String?
+  status                                     class_session_status @default(SCHEDULED)
+  note                                       String?
+  actual_start_at                            DateTime?            @db.Timestamptz(6)
+  actual_end_at                              DateTime?            @db.Timestamptz(6)
+  objectives                                 Json?                @default("[]")
+  agenda                                     Json?                @default("[]")
+  exercise_due_at                            DateTime?            @db.Timestamptz(6)
+  created_at                                 DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at                                 DateTime             @default(now()) @db.Timestamptz(6)
+  attendances                                attendances[]
+  classes                                    classes              @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "class_sessions_class_id_classes_id_fk")
+  lessons_class_sessions_lession_idTolessons lessons?             @relation("class_sessions_lession_idTolessons", fields: [lession_id], references: [id], onUpdate: NoAction, map: "class_sessions_lession_id_lessons_id_fk")
+  lessons_class_sessions_lesson_idTolessons  lessons?             @relation("class_sessions_lesson_idTolessons", fields: [lesson_id], references: [id], onUpdate: NoAction, map: "class_sessions_lesson_id_lessons_id_fk")
+  users                                      users?               @relation(fields: [tutor_id], references: [id], onUpdate: NoAction, map: "class_sessions_tutor_id_users_id_fk")
+  exercises                                  exercises[]
+}
+
+model class_students {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id   String   @db.Uuid
+  student_id String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  classes    classes  @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "class_students_class_id_classes_id_fk")
+  users      users    @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "class_students_student_id_users_id_fk")
+
+  @@unique([class_id, student_id], map: "class_students_unique")
+}
+
+model classes {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String           @db.VarChar(255)
+  code           String           @unique(map: "classes_code_unique") @db.VarChar(50)
+  subject        String           @db.VarChar(255)
+  tuition        Decimal?         @default(0) @db.Decimal(14, 2)
+  description    String?
+  status         class_status?    @default(OPEN)
+  format         session_format   @default(ONLINE)
+  start_time     DateTime         @default(now()) @db.Timestamp(6)
+  end_time       DateTime         @default(now()) @db.Timestamp(6)
+  location       String?
+  curriculum_id  String?          @db.Uuid
+  tutor_id       String           @db.Uuid
+  created_at     DateTime         @default(now()) @db.Timestamp(6)
+  updated_at     DateTime         @default(now()) @db.Timestamp(6)
+  max_students   Int              @default(10)
+  class_sessions class_sessions[]
+  class_students class_students[]
+  curriculums    curriculums?     @relation(fields: [curriculum_id], references: [id], onUpdate: NoAction, map: "classes_curriculum_id_curriculums_id_fk")
+  users          users            @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "classes_tutor_id_users_id_fk")
+  conversations  conversations[]
+  notifications  notifications[]
+  schedules      schedules[]
+  student_scores student_scores[]
+  tuitions       tuitions[]
+}
+
+model conversation_participants {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id String        @db.Uuid
+  user_id         String        @db.Uuid
+  last_read_at    DateTime?     @db.Timestamp(6)
+  joined_at       DateTime      @default(now()) @db.Timestamp(6)
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "conversation_participants_conversation_id_conversations_id_fk")
+  users           users         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "conversation_participants_user_id_users_id_fk")
+
+  @@unique([conversation_id, user_id], map: "conversation_participants_unique")
+}
+
+model conversations {
+  id                        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type                      conversation_type           @default(DIRECT)
+  name                      String?                     @db.VarChar(255)
+  class_id                  String?                     @db.Uuid
+  created_by                String                      @db.Uuid
+  last_message_at           DateTime?                   @db.Timestamp(6)
+  created_at                DateTime                    @default(now()) @db.Timestamp(6)
+  updated_at                DateTime                    @default(now()) @db.Timestamp(6)
+  conversation_participants conversation_participants[]
+  classes                   classes?                    @relation(fields: [class_id], references: [id], onUpdate: NoAction, map: "conversations_class_id_classes_id_fk")
+  users                     users                       @relation(fields: [created_by], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "conversations_created_by_users_id_fk")
+  messages                  messages[]
+}
+
+model course_item_results {
+  user_id   String           @db.Uuid
+  lesson_id String
+  kind      course_item_kind
+  item_key  String
+  passed_at DateTime         @default(now()) @db.Timestamp(6)
+  users     users            @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "course_item_results_user_id_users_id_fk")
+
+  @@id([user_id, lesson_id, kind, item_key], map: "course_item_results_user_id_lesson_id_kind_item_key_pk")
+}
+
+model course_learning_results {
+  user_id       String    @db.Uuid
+  lesson_id     String
+  quiz_attempts Int       @default(0)
+  quiz_best     Int?
+  quiz_total    Int?
+  quiz_last_at  DateTime? @db.Timestamp(6)
+  labs_passed   Int       @default(0)
+  labs_total    Int       @default(0)
+  debugs_solved Int       @default(0)
+  wrong_total   Int       @default(0)
+  flagged       Int       @default(0)
+  updated_at    DateTime  @default(now()) @db.Timestamp(6)
+  users         users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "course_learning_results_user_id_users_id_fk")
+
+  @@id([user_id, lesson_id], map: "course_learning_results_user_id_lesson_id_pk")
+}
+
+model course_quiz_answers {
+  user_id        String   @db.Uuid
+  lesson_id      String
+  question_index Int
+  option_index   Int?
+  wrong_count    Int      @default(0)
+  flagged        Boolean  @default(false)
+  answered_at    DateTime @default(now()) @db.Timestamp(6)
+  users          users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "course_quiz_answers_user_id_users_id_fk")
+
+  @@id([user_id, lesson_id, question_index], map: "course_quiz_answers_user_id_lesson_id_question_index_pk")
+}
+
+model course_quiz_attempts {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String   @db.Uuid
+  lesson_id    String
+  score        Int
+  total        Int
+  completed_at DateTime @db.Timestamp(6)
+  users        users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "course_quiz_attempts_user_id_users_id_fk")
+
+  @@unique([user_id, lesson_id, completed_at], map: "course_quiz_attempts_unique")
+}
+
+model curriculums {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String     @db.Uuid
+  grade_id    String?    @db.Uuid
+  title       String     @db.VarChar(255)
+  code        String     @db.VarChar(10)
+  grade       String     @db.VarChar(2)
+  courseTime  String     @db.VarChar
+  description String?
+  created_at  DateTime   @default(now()) @db.Timestamp(6)
+  updated_at  DateTime   @default(now()) @db.Timestamp(6)
+  chapters    chapters[]
+  classes     classes[]
+  grades      grades?    @relation(fields: [grade_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "curriculums_grade_id_grades_id_fk")
+  users       users      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "curriculums_userId_users_id_fk")
+  lessons     lessons[]
+}
+
+model exercises {
+  id                                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lesson_id                         String?         @db.Uuid
+  session_id                        String?         @db.Uuid
+  tutor_id                          String          @db.Uuid
+  student_id                        String          @db.Uuid
+  issue_urls                        Json?           @default("[]")
+  exercise_urls                     Json?           @default("[]")
+  status                            exercise_status @default(SUBMITTED)
+  score                             Decimal?        @db.Decimal(5, 2)
+  comment                           String?
+  graded_at                         DateTime?       @db.Timestamp(6)
+  created_at                        DateTime        @default(now()) @db.Timestamp(6)
+  updated_at                        DateTime        @default(now()) @db.Timestamp(6)
+  answer_key_urls                   Json?           @default("[]")
+  lessons                           lessons?        @relation(fields: [lesson_id], references: [id], onUpdate: NoAction, map: "exercises_lesson_id_lessons_id_fk")
+  class_sessions                    class_sessions? @relation(fields: [session_id], references: [id], onUpdate: NoAction, map: "exercises_session_id_class_sessions_id_fk")
+  users_exercises_student_idTousers users           @relation("exercises_student_idTousers", fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "exercises_student_id_users_id_fk")
+  users_exercises_tutor_idTousers   users           @relation("exercises_tutor_idTousers", fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "exercises_tutor_id_users_id_fk")
+
+  @@unique([session_id, student_id])
+}
+
+model grades {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String        @unique(map: "grades_name_unique") @db.VarChar(50)
+  level       Int           @unique(map: "grades_level_unique")
+  created_at  DateTime      @default(now()) @db.Timestamp(6)
+  updated_at  DateTime      @default(now()) @db.Timestamp(6)
+  curriculums curriculums[]
+}
+
+model lessons {
+  id                                                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  curriculum_id                                     String           @db.Uuid
+  chapter_id                                        String?          @db.Uuid
+  title                                             String           @db.VarChar(255)
+  description                                       String?
+  theory_urls                                       Json?            @default("[]")
+  exercise_urls                                     Json?            @default("[]")
+  order                                             Int?             @default(0)
+  created_at                                        DateTime         @default(now()) @db.Timestamp(6)
+  updated_at                                        DateTime         @default(now()) @db.Timestamp(6)
+  class_sessions_class_sessions_lession_idTolessons class_sessions[] @relation("class_sessions_lession_idTolessons")
+  class_sessions_class_sessions_lesson_idTolessons  class_sessions[] @relation("class_sessions_lesson_idTolessons")
+  exercises                                         exercises[]
+  chapters                                          chapters?        @relation(fields: [chapter_id], references: [id], onUpdate: NoAction, map: "lessons_chapter_id_chapters_id_fk")
+  curriculums                                       curriculums      @relation(fields: [curriculum_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "lessons_curriculum_id_curriculums_id_fk")
+}
+
+model messages {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id String         @db.Uuid
+  sender_id       String         @db.Uuid
+  content         String
+  status          message_status @default(SENT)
+  created_at      DateTime       @default(now()) @db.Timestamp(6)
+  conversations   conversations  @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "messages_conversation_id_conversations_id_fk")
+  users           users          @relation(fields: [sender_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "messages_sender_id_users_id_fk")
+
+  @@index([conversation_id, created_at])
+}
+
+model notifications {
+  id                                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                               String?              @db.Uuid
+  sender_id                             String?              @db.Uuid
+  class_id                              String?              @db.Uuid
+  student_id                            String?              @db.Uuid
+  type                                  notification_type
+  title                                 String               @db.VarChar(255)
+  content                               String
+  sub_content                           String?              @db.VarChar(255)
+  redirect_url                          String?              @db.VarChar(500)
+  action_label                          String?              @default("Xem chi tiết") @db.VarChar(100)
+  action_type                           notification_action?
+  is_read                               Boolean              @default(false)
+  read_at                               DateTime?            @db.Timestamp(6)
+  metadata                              Json?
+  created_at                            DateTime             @default(now()) @db.Timestamp(6)
+  updated_at                            DateTime?            @default(now()) @db.Timestamp(6)
+  classes                               classes?             @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_class_id_classes_id_fk")
+  users_notifications_sender_idTousers  users?               @relation("notifications_sender_idTousers", fields: [sender_id], references: [id], onUpdate: NoAction, map: "notifications_sender_id_users_id_fk")
+  users_notifications_student_idTousers users?               @relation("notifications_student_idTousers", fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_student_id_users_id_fk")
+  users_notifications_user_idTousers    users?               @relation("notifications_user_idTousers", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_user_id_users_id_fk")
+}
+
+model request_logs {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  service_name     String   @db.VarChar(50)
+  type             log_type
+  method           String?  @db.VarChar(10)
+  path             String
+  status_code      Int?
+  duration_ms      Int
+  correlation_id   String   @db.VarChar(100)
+  trace_id         String   @db.VarChar(100)
+  parent_trace_id  String?  @db.VarChar(100)
+  user_id          String?  @db.Uuid
+  ip               String?  @db.VarChar(64)
+  request_body     String?
+  response_body    String?
+  error_message    String?
+  created_at       DateTime @default(now()) @db.Timestamp(6)
+  request_headers  String?
+  response_headers String?
+  host             String?  @db.VarChar(100)
+
+  @@index([correlation_id])
+  @@index([service_name, created_at])
+}
+
+model schedules {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id    String         @db.Uuid
+  day_of_week day_of_week
+  start_time  String         @db.VarChar(5)
+  end_time    String         @db.VarChar(5)
+  format      session_format @default(ONLINE)
+  location    String?
+  created_at  DateTime       @default(now()) @db.Timestamp(6)
+  updated_at  DateTime       @default(now()) @db.Timestamp(6)
+  classes     classes        @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "schedules_class_id_classes_id_fk")
+}
+
+model student_scores {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id String   @db.Uuid
+  class_id   String   @db.Uuid
+  score      Decimal? @db.Decimal(5, 2)
+  comment    String?
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  updated_at DateTime @default(now()) @db.Timestamp(6)
+  classes    classes  @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "student_scores_class_id_classes_id_fk")
+  users      users    @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "student_scores_student_id_users_id_fk")
+}
+
+model tuitions {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id   String          @db.Uuid
+  student_id String          @db.Uuid
+  amount     Decimal         @db.Decimal(14, 2)
+  due_date   DateTime?       @db.Timestamp(6)
+  paid_date  DateTime?       @db.Timestamp(6)
+  status     tuition_status? @default(UNPAID)
+  note       String?
+  created_at DateTime        @default(now()) @db.Timestamp(6)
+  updated_at DateTime        @default(now()) @db.Timestamp(6)
+  classes    classes         @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "tuitions_class_id_classes_id_fk")
+  users      users           @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "tuitions_student_id_users_id_fk")
+}
+
+model tutor_payment_settings {
+  tutor_id              String   @id @db.Uuid
+  bank_name             String   @default("") @db.VarChar(100)
+  account_holder        String   @default("") @db.VarChar(255)
+  account_number        String   @default("") @db.VarChar(30)
+  branch                String   @default("") @db.VarChar(255)
+  auto_payment_reminder Boolean  @default(true)
+  electronic_receipt    Boolean  @default(false)
+  updated_at            DateTime @default(now()) @db.Timestamp(6)
+  users                 users    @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "tutor_payment_settings_tutor_id_users_id_fk")
+}
+
+model tutor_settings {
+  tutor_id                 String   @id @db.Uuid
+  session_duration_minutes Int      @default(90)
+  default_fee              Decimal  @default(250000) @db.Decimal(14, 2)
+  timezone                 String   @default("hanoi") @db.VarChar(64)
+  work_hours_start         String   @default("08:00") @db.VarChar(5)
+  work_hours_end           String   @default("21:00") @db.VarChar(5)
+  remind_students          Boolean  @default(true)
+  allow_online_booking     Boolean  @default(true)
+  auto_invoice_monthly     Boolean  @default(false)
+  break_between_sessions   Boolean  @default(false)
+  updated_at               DateTime @default(now()) @db.Timestamp(6)
+  users                    users    @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "tutor_settings_tutor_id_users_id_fk")
+}
+
+model users {
+  id                                            String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                                         String?                     @unique(map: "users_email_unique") @db.VarChar(255)
+  username                                      String                      @unique(map: "users_username_unique") @db.VarChar(50)
+  first_name                                    String                      @db.VarChar(255)
+  last_name                                     String                      @db.VarChar(255)
+  password                                      String
+  avatar                                        String?
+  phone                                         String?                     @db.VarChar(20)
+  is_active                                     Boolean?                    @default(true)
+  role                                          user_role?                  @default(STUDENT)
+  description                                   String?                     @db.VarChar(5000)
+  userCode                                      String?                     @db.VarChar(6)
+  gender                                        gender?
+  date_of_birth                                 DateTime?                   @db.Timestamp(6)
+  address                                       String?
+  district                                      String?                     @db.VarChar(30)
+  province                                      String?                     @db.VarChar(30)
+  subjects                                      String?                     @db.VarChar(255)
+  facebookUrl                                   String?                     @db.VarChar(200)
+  googleUrl                                     String?                     @db.VarChar(200)
+  school                                        String?                     @db.VarChar(255)
+  relationship                                  String?                     @db.VarChar(50)
+  grades_id                                     String[]                    @default([]) @db.Uuid
+  parent_id                                     String?                     @db.Uuid
+  tutor_id                                      String?                     @db.Uuid
+  created_at                                    DateTime                    @default(now()) @db.Timestamp(6)
+  updated_at                                    DateTime                    @default(now()) @db.Timestamp(6)
+  email_verified                                Boolean                     @default(false)
+  must_change_password                          Boolean                     @default(false)
+  ai_messages                                   ai_messages[]
+  api_route_results                             api_route_results[]
+  attendances                                   attendances[]
+  class_sessions                                class_sessions[]
+  class_students                                class_students[]
+  classes                                       classes[]
+  conversation_participants                     conversation_participants[]
+  conversations                                 conversations[]
+  course_item_results                           course_item_results[]
+  course_learning_results                       course_learning_results[]
+  course_quiz_answers                           course_quiz_answers[]
+  course_quiz_attempts                          course_quiz_attempts[]
+  curriculums                                   curriculums[]
+  exercises_exercises_student_idTousers         exercises[]                 @relation("exercises_student_idTousers")
+  exercises_exercises_tutor_idTousers           exercises[]                 @relation("exercises_tutor_idTousers")
+  messages                                      messages[]
+  notifications_notifications_sender_idTousers  notifications[]             @relation("notifications_sender_idTousers")
+  notifications_notifications_student_idTousers notifications[]             @relation("notifications_student_idTousers")
+  notifications_notifications_user_idTousers    notifications[]             @relation("notifications_user_idTousers")
+  student_scores                                student_scores[]
+  tuitions                                      tuitions[]
+  tutor_payment_settings                        tutor_payment_settings?
+  tutor_settings                                tutor_settings?
+  users_users_parent_idTousers                  users?                      @relation("users_parent_idTousers", fields: [parent_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "users_parent_id_users_id_fk")
+  other_users_users_parent_idTousers            users[]                     @relation("users_parent_idTousers")
+  users_users_tutor_idTousers                   users?                      @relation("users_tutor_idTousers", fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "users_tutor_id_users_id_fk")
+  other_users_users_tutor_idTousers             users[]                     @relation("users_tutor_idTousers")
+}
+
+enum ai_message_role {
+  USER
+  ASSISTANT
+}
+
+enum assignment_status {
+  COMPLETED
+  OVERDUE
+  IN_PROGRESS
+}
+
+enum class_session_status {
+  SCHEDULED
+  ONGOING
+  COMPLETED
+  CANCELLED
+  POSTPONED
+}
+
+enum class_status {
+  OPEN
+  CLOSED
+  UPCOMING
+}
+
+enum conversation_type {
+  DIRECT
+  GROUP
+  CLASS
+}
+
+enum course_item_kind {
+  LAB
+  DEBUG
+}
+
+enum curriculum_status {
+  COMPLETED
+  UPCOMING
+}
+
+enum day_of_week {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum exercise_status {
+  ASSIGNED
+  SUBMITTED
+  GRADED
+  RESUBMIT
+}
+
+enum gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum log_type {
+  HTTP
+  RPC
+}
+
+enum message_status {
+  SENT
+  DELIVERED
+  READ
+}
+
+enum notification_action {
+  VIEW
+  CONTACT
+  PAYMENT
+  UPDATE
+}
+
+enum notification_type {
+  SYSTEM
+  TUITION
+  STUDENT
+  TUTOR
+}
+
+enum session_format {
+  ONLINE
+  OFFLINE
+}
+
+enum session_status {
+  UPCOMING
+  COMPLETED
+  CANCELLED
+}
+
+enum tuition_status {
+  PAID
+  UNPAID
+  OVERDUE
+}
+
+enum user_role {
+  STUDENT
+  ADMIN
+  TUTOR
+  PARENT
+}

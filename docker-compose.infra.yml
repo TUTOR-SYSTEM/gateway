@@ -46,6 +46,11 @@ services:
     container_name: redis
     restart: unless-stopped
 
+    # requirepass: keep in sync with docker-compose.system.yml and the REDIS_PASSWORD every service sends.
+    command: ['redis-server', '--requirepass', '${REDIS_PASSWORD:?set REDIS_PASSWORD}']
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+
     ports:
       - '127.0.0.1:${REDIS_PORT:-6380}:6379'
 

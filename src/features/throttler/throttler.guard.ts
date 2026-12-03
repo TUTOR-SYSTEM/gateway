@@ -19,10 +19,10 @@ export class AppThrottlerGuard extends ThrottlerGuard {
     return super.getTracker(req);
   }
 
-  protected async getErrorMessage(
+  protected getErrorMessage(
     _context: ExecutionContext,
     _throttlerLimitDetail: ThrottlerLimitDetail,
   ): Promise<string> {
-    return 'TOO_MANY_REQUESTS';
+    return Promise.resolve('TOO_MANY_REQUESTS');
   }
 }

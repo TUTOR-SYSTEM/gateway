@@ -39,9 +39,16 @@ export function resolveRedisUrl(): string {
   return `redis://${auth}${pick('REDIS_HOST') ?? 'localhost'}:${pick('REDIS_PORT') ?? '6379'}`;
 }
 
+/** Minimal shape of the `pg` client used here (no @types/pg in this repo). */
+type PgClient = {
+  connect(): Promise<void>;
+  query(sql: string): Promise<{ rows: Array<{ db: string; usr: string }> }>;
+  end(): Promise<void>;
+};
+
 async function probePostgres(url: string): Promise<ProbeResult> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Client } = require('pg');
+  const { Client } = require('pg') as { Client: new (opts: object) => PgClient };
   const client = new Client({
     connectionString: url,
     connectionTimeoutMillis: PROBE_TIMEOUT_MS,
@@ -99,14 +106,16 @@ function probeRedis(rawUrl: string): Promise<ProbeResult> {
 
 async function probeRabbitMq(url: string): Promise<ProbeResult> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const amqp = require('amqplib');
+  const amqp = require('amqplib') as {
+    connect(url: string): Promise<{ close(): Promise<void> }>;
+  };
   const conn = await Promise.race([
     amqp.connect(url),
-    new Promise((_, reject) =>
+    new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error(`timeout after ${PROBE_TIMEOUT_MS}ms`)), PROBE_TIMEOUT_MS),
     ),
   ]);
-  await (conn as any).close().catch(() => undefined);
+  await conn.close().catch(() => undefined);
   return { ok: true, detail: 'amqp handshake ok' };
 }
 

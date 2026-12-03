@@ -12,6 +12,10 @@
   fail `z.string()` with a 422.
 - **Secrets**: `.env*` files may be read and edited (no hook gate; user decision 2026-11-28). Never print secret values into chat or commit them.
   Reference config via `process.env` / `ConfigModule`.
+- **Lint scope**: ESLint is type-aware over both `src/` and `test/` via `tsconfig.eslint.json`
+  (not `tsconfig.json`, whose `rootDir` is `src/`). The `no-unsafe-*`/`unbound-method` rules are
+  off for `test/**` only; `src/` keeps them on. The repo has no `@types/pg`/`@types/amqplib`, so type
+  those clients with a small local shape (see `dev-connectivity.helper.ts`), not a new dependency.
 - **Style**: single quotes, trailing commas, 100-char width, semicolons. Formatting/lint is
   auto-applied by a PostToolUse hook, so match surrounding code and let the hook normalize it.
 - **Auth**: routes are guarded globally by `JwtAuthGuard`; add `@Public()` only for

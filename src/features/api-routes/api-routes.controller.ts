@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Put, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -8,7 +8,8 @@ import {
 } from '@nestjs/swagger';
 import { StatusCodes } from 'http-status-codes';
 import { ZodValidationPipe } from '@packages/pipes';
-import { CurrentUser } from '@packages/decorators';
+import { CurrentUser, Roles } from '@packages/decorators';
+import { RolesGuard } from '@packages/guards';
 import {
   API_CATALOG_VIEWS,
   apiCatalogQuerySchema,
@@ -23,6 +24,9 @@ import { ApiRoutesService } from './api-routes.service';
 /** Kết quả test/tick của tab API Route Checklist, lưu ở tutor-service (bảng api_route_results). */
 @ApiTags('API routes')
 @ApiBearerAuth('access-token')
+// The catalogue lists every route with its roles and schemas (what Swagger hides in production).
+@UseGuards(RolesGuard)
+@Roles('ADMIN')
 @Controller('api-routes')
 export class ApiRoutesController {
   constructor(private readonly apiRoutesService: ApiRoutesService) {}

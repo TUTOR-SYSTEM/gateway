@@ -11,6 +11,17 @@ export type FacebookProfile = {
   avatar?: string;
 };
 
+/**
+ * Routes live under the global `api` prefix, so the callback is `<origin>/api/auth/facebook/callback`.
+ * BACKEND_URL may be set with or without a trailing `/api`; both give the same URL.
+ */
+export function facebookCallbackUrl(backendUrl?: string): string {
+  const base = (backendUrl?.trim() || 'http://localhost:8888')
+    .replace(/\/+$/, '')
+    .replace(/\/api$/, '');
+  return `${base}/api/auth/facebook/callback`;
+}
+
 /** Fails at boot when the Facebook app is not configured (no placeholder credentials). */
 function facebookOptions(config: ConfigService) {
   const clientID = config.get<string>('FACEBOOK_APP_ID');
@@ -21,9 +32,7 @@ function facebookOptions(config: ConfigService) {
   return {
     clientID,
     clientSecret,
-    callbackURL: config.get<string>('BACKEND_URL')
-      ? `${config.get('BACKEND_URL')}/auth/facebook/callback`
-      : 'http://localhost:8888/auth/facebook/callback',
+    callbackURL: facebookCallbackUrl(config.get<string>('BACKEND_URL')),
     profileFields: ['id', 'emails', 'displayName', 'photos'],
     scope: ['email'],
   };

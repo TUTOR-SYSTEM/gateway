@@ -30,6 +30,7 @@ import { StatusCodes } from 'http-status-codes';
 import { CurrentUser, Roles } from '@packages/decorators';
 import type { JwtGuardUser } from '@packages/guards/jwt-auth.guard';
 import { RolesGuard } from '@packages/guards';
+import { decodeMulterFilename } from '@packages/helpers';
 import { Throttle } from '@nestjs/throttler';
 import { ERROR_MESSAGES } from 'src/data/constants';
 import { RmqProducer } from '../rabbitmq/rmq.producer';
@@ -83,7 +84,7 @@ export class UploadController {
       userId: user.id,
       role: user.role,
       file: {
-        originalname: file.originalname,
+        originalname: decodeMulterFilename(file.originalname),
         mimetype: file.mimetype,
         size: file.size,
         buffer: file.buffer.toString('base64'),
@@ -117,7 +118,7 @@ export class UploadController {
       userId: user.id,
       role: user.role,
       files: files.map((file) => ({
-        originalname: file.originalname,
+        originalname: decodeMulterFilename(file.originalname),
         mimetype: file.mimetype,
         size: file.size,
         buffer: file.buffer.toString('base64'),

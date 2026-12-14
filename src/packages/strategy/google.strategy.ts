@@ -26,7 +26,7 @@ function googleOptions(configService: ConfigService) {
     clientSecret,
     callbackURL:
       configService.get<string>('GOOGLE_CALLBACK_URL') ||
-      'http://localhost:8888/auth/google/callback',
+      'http://localhost:8888/api/auth/google/callback',
     scope: ['email', 'profile'],
   };
 }

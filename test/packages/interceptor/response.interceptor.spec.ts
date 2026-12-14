@@ -27,6 +27,7 @@ describe('ResponseInterceptor', () => {
 
     expect(out).toEqual(
       expect.objectContaining({
+        success: true,
         statusCode: 201,
         data: { id: 1 },
         method: 'GET',

@@ -14,6 +14,7 @@ import type { Request } from 'express';
 import { getJwtTokensConfig } from '../configs/jwt-sign.config';
 import type { JwtUserRole } from '@packages/helpers';
 import { RmqProducer } from '../../features/rabbitmq/rmq.producer';
+import { ERROR_MESSAGES } from '../../data/constants';
 
 /**
  * Access-token payload shape. `sid` identifies the login session (one per device); tokens without
@@ -47,20 +48,20 @@ function parseJwtUserRole(value: unknown): JwtUserRole {
   if (typeof value === 'string' && (JWT_ROLES as readonly string[]).includes(value)) {
     return value as JwtUserRole;
   }
-  throw new UnauthorizedException('Check role user failed ...');
+  throw new UnauthorizedException(ERROR_MESSAGES.CHECK_ROLE_USER_FAILED);
 }
 
 function parseAccessPayload(decoded: unknown): JwtGuardUser {
   if (typeof decoded !== 'object' || decoded === null) {
-    throw new UnauthorizedException('Unauthorized ...');
+    throw new UnauthorizedException(ERROR_MESSAGES.UNAUTHORIZED);
   }
   const o = decoded as Record<string, unknown>;
   if (o.typ !== 'access' || typeof o.sub !== 'string' || typeof o.email !== 'string') {
-    throw new UnauthorizedException('Unauthorized ...');
+    throw new UnauthorizedException(ERROR_MESSAGES.UNAUTHORIZED);
   }
   // Legacy tokens without a session id cannot be revoked per session: force a fresh login.
   if (typeof o.sid !== 'string' || o.sid.length === 0) {
-    throw new UnauthorizedException('Session expired or not found ...');
+    throw new UnauthorizedException(ERROR_MESSAGES.INVALID_SESSION);
   }
   return {
     id: o.sub,
@@ -161,7 +162,7 @@ export class JwtAuthGuard implements CanActivate {
       return true;
     }
     this.logger.error(`Session check failed for user ${userId}, failing closed: ${String(lastError)}`);
-    throw new ServiceUnavailableException('Session store unavailable, please retry');
+    throw new ServiceUnavailableException(ERROR_MESSAGES.SESSION_CHECK_UNAVAILABLE);
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -177,7 +178,7 @@ export class JwtAuthGuard implements CanActivate {
     const token = bearerToken(request.headers.authorization);
 
     if (!token) {
-      throw new UnauthorizedException('Unauthorized ...');
+      throw new UnauthorizedException(ERROR_MESSAGES.UNAUTHORIZED);
     }
 
     const { accessSecret } = getJwtTokensConfig(this.configService);
@@ -189,7 +190,7 @@ export class JwtAuthGuard implements CanActivate {
         algorithms: ['HS256'],
       });
     } catch {
-      throw new UnauthorizedException('Unauthorized ...');
+      throw new UnauthorizedException(ERROR_MESSAGES.UNAUTHORIZED);
     }
 
     const payload = parseAccessPayload(decoded);
@@ -205,7 +206,7 @@ export class JwtAuthGuard implements CanActivate {
     const exists = await this.sessionExists(payload.id, payload.sid);
     if (!exists) {
       this.sessionCache.delete(cacheKey);
-      throw new UnauthorizedException('Session expired or not found ...');
+      throw new UnauthorizedException(ERROR_MESSAGES.INVALID_SESSION);
     }
     this.cacheValid(cacheKey);
     return true;

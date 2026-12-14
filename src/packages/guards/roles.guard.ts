@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import type { JwtGuardUser } from './jwt-auth.guard';
 import { ROLES_KEY } from '@packages/decorators';
+import { ERROR_MESSAGES } from '../../data/constants';
 
 type RequestWithUser = Request & { user?: JwtGuardUser };
 
@@ -22,7 +23,7 @@ export class RolesGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<RequestWithUser>();
     const user = request.user;
     if (!user || !requiredRoles.includes(user.role)) {
-      throw new ForbiddenException('You do not have permission to access this resource');
+      throw new ForbiddenException(ERROR_MESSAGES.PERMISSION_DENIED);
     }
     return true;
   }

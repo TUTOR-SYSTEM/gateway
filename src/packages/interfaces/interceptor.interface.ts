@@ -1,4 +1,6 @@
 export interface ApiResponseInterface<T = unknown> {
+  /** Always `true` here; error bodies (HttpExceptionFilter) carry `success: false`. */
+  success: true;
   statusCode: number;
   message: string;
   data: T;

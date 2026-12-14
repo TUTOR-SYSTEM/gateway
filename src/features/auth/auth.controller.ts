@@ -57,6 +57,7 @@ import {
   GoogleOAuthStartGuard,
 } from '@packages/guards/oauth-state.guard';
 import { RmqProducer } from '../rabbitmq/rmq.producer';
+import { ERROR_MESSAGES } from '../../data/constants';
 
 type RequestWithGoogleProfile = Request & { user: GoogleProfile };
 type RequestWithFacebookProfile = Request & { user: FacebookProfile };
@@ -240,7 +241,7 @@ export class AuthController {
   ): Promise<RefreshSessionResponse> {
     const refreshToken = readRefreshCookie(req);
     if (!refreshToken) {
-      throw new UnauthorizedException('Refresh token missing ...');
+      throw new UnauthorizedException(ERROR_MESSAGES.AUTH_REFRESH_TOKEN_REQUIRED);
     }
     const result = await this.rmqProducer.send<LoginResponseDto, RefreshTokenBodyDto>(
       'auth.refresh',

@@ -215,6 +215,10 @@ export const ERROR_TRANSLATIONS = {
     vi: 'Chỉ gia sư phụ trách mới được chấm bài tập này',
     en: 'Only the assigned tutor can grade this exercise',
   },
+  EXERCISE_TUTOR_STUDENT_SAME: {
+    vi: 'Gia sư và học sinh của bài tập phải là hai người khác nhau',
+    en: 'The tutor and the student of an exercise must be different users',
+  },
 
   // Session
   SESSION_NOT_FOUND: { vi: 'Không tìm thấy buổi học', en: 'Session not found' },

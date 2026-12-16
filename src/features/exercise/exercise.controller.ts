@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -35,7 +36,31 @@ import {
   type SubmitExerciseDto,
 } from '@packages/entities/exercise';
 import type { JwtGuardUser } from '@packages/guards/jwt-auth.guard';
+import { ERROR_MESSAGES } from 'src/data/constants';
 import { RmqProducer } from '../rabbitmq/rmq.producer';
+
+/**
+ * Pins the caller's own side of a new exercise: a STUDENT creates only for themselves and never sets
+ * the status (no self-marked GRADED); a TUTOR is always the tutor. The tutor and the student must
+ * differ, otherwise a student could name themselves tutor and grade their own work.
+ * Whether the tutor teaches that student is checked by tutor-service.
+ */
+export function scopeExerciseCreate(
+  dto: CreateExerciseDto,
+  user: Pick<JwtGuardUser, 'id' | 'role'>,
+): CreateExerciseDto {
+  let data: CreateExerciseDto = dto;
+  if (user.role === 'STUDENT') {
+    const { status: _status, ...rest } = dto;
+    data = { ...rest, studentId: user.id };
+  } else if (user.role === 'TUTOR') {
+    data = { ...dto, tutorId: user.id };
+  }
+  if (data.tutorId === data.studentId) {
+    throw new BadRequestException(ERROR_MESSAGES.EXERCISE_TUTOR_STUDENT_SAME);
+  }
+  return data;
+}
 
 /**
  * Gateway is a thin HTTP edge for `exercises`: validation/guards/Swagger stay, every handler
@@ -64,7 +89,7 @@ export class ExerciseController {
     return this.rmqProducer.send('exercise.create', {
       userId: _user.id,
       role: _user.role,
-      data: _dto,
+      data: scopeExerciseCreate(_dto, _user),
     });
   }
 

@@ -1,10 +1,32 @@
 import z from 'zod';
 
+/** Max files per list (submission, issue, exercise files). */
+export const MAX_EXERCISE_FILES = 20;
+
+/**
+ * A file uploaded through `/upload`: key under the storage prefixes (no traversal), http(s) URL only
+ * (no `javascript:`/`data:` links shown to the tutor), bounded lengths.
+ */
 const fileUrlSchema = z.object({
-  name: z.string(),
-  url: z.string(),
-  key: z.string(),
+  name: z.string().max(255, 'Tên tệp tối đa 255 ký tự'),
+  url: z
+    .string()
+    .max(2048, 'Đường dẫn tệp quá dài')
+    .url('Đường dẫn tệp không hợp lệ')
+    .refine((v) => /^https?:\/\//i.test(v), 'Đường dẫn tệp phải là http hoặc https'),
+  key: z
+    .string()
+    .max(512, 'Khóa tệp quá dài')
+    .refine(
+      (v) =>
+        (v.startsWith('uploads/') || v.startsWith('submissions/')) &&
+        !v.includes('..') &&
+        !v.includes('\\'),
+      'Khóa tệp không hợp lệ',
+    ),
 });
+
+const fileListSchema = z.array(fileUrlSchema).max(MAX_EXERCISE_FILES, 'Quá nhiều tệp');
 
 export const exerciseStatusEnum = z.enum(['SUBMITTED', 'GRADED', 'RESUBMIT']);
 
@@ -25,8 +47,8 @@ export const createExerciseSchema = z.object({
     .uuid({
       message: 'studentId Id must be uuid ...',
     }),
-  issueUrls: z.array(fileUrlSchema).optional().nullable(),
-  exerciseUrls: z.array(fileUrlSchema).optional().nullable(),
+  issueUrls: fileListSchema.optional().nullable(),
+  exerciseUrls: fileListSchema.optional().nullable(),
   status: exerciseStatusEnum.optional(),
 });
 
@@ -35,7 +57,7 @@ export const createExerciseSchema = z.object({
  * SUBMITTED) may change. Grading fields are tutor-only via the grade endpoint.
  */
 export const submitExerciseSchema = z.object({
-  exerciseUrls: z.array(fileUrlSchema).min(1, 'Cần ít nhất một tệp bài làm'),
+  exerciseUrls: fileListSchema.min(1, 'Cần ít nhất một tệp bài làm'),
 });
 
 /** Tutor grading payload. Score is on a 0–10 scale. */

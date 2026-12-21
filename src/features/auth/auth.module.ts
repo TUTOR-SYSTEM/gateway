@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
-import { FacebookStrategy, GoogleStrategy } from '@packages/strategy';
+// import { FacebookStrategy } from '@packages/strategy'; // Facebook login disabled
+import { GoogleStrategy } from '@packages/strategy';
 
 /**
  * OAuth Passport strategies stay in gateway (they need the live HTTP redirect flow); all other
@@ -8,6 +9,6 @@ import { FacebookStrategy, GoogleStrategy } from '@packages/strategy';
  */
 @Module({
   controllers: [AuthController],
-  providers: [GoogleStrategy, FacebookStrategy],
+  providers: [GoogleStrategy /* , FacebookStrategy */],
 })
 export class AuthModule {}

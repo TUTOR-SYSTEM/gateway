@@ -33,9 +33,10 @@
     "db:push": "drizzle-kit push",
     "db:pull": "prisma db pull",
     "db:studio": "prisma studio",
-    "compose:up": "docker compose -f docker-compose.system.yml --env-file docker.env up -d",
+    "env:check": "node scripts/check-env.mjs docker.env",
+    "compose:up": "node scripts/check-env.mjs docker.env && docker compose -f docker-compose.yml --env-file docker.env up -d",
     "compose:down": "docker compose -f docker-compose.system.yml --env-file docker.env down",
-    "podman:up": "podman compose -f docker-compose.system.yml --env-file docker.env up -d",
+    "podman:up": "node scripts/check-env.mjs docker.env && podman compose -f docker-compose.system.yml --env-file docker.env up -d",
     "podman:down": "podman compose -f docker-compose.system.yml --env-file docker.env down",
     "podman:logs": "podman compose logs -f postgres"
   },

@@ -9,6 +9,13 @@ describe('generateCode', () => {
     expect(generateCode(12)).toMatch(/^[A-Z0-9]{12}$/);
   });
 
+  it('draws from crypto.randomInt, not Math.random (S8)', () => {
+    const spy = jest.spyOn(Math, 'random');
+    generateCode(8);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
   it('returns an empty string for length 0', () => {
     expect(generateCode(0)).toBe('');
   });

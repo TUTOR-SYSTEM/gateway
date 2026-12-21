@@ -112,10 +112,6 @@ services:
       RABBITMQ_MGMT_URL: http://rabbitmq:15672
       RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}
-      RABBITMQ_GATEWAY_PASSWORD: ${RABBITMQ_GATEWAY_PASSWORD:?set RABBITMQ_GATEWAY_PASSWORD}
-      RABBITMQ_USER_SERVICE_PASSWORD: ${RABBITMQ_USER_SERVICE_PASSWORD:?set RABBITMQ_USER_SERVICE_PASSWORD}
-      RABBITMQ_TUTOR_PASSWORD: ${RABBITMQ_TUTOR_PASSWORD:?set RABBITMQ_TUTOR_PASSWORD}
-      RABBITMQ_THIRD_PASSWORD: ${RABBITMQ_THIRD_PASSWORD:?set RABBITMQ_THIRD_PASSWORD}
     volumes:
       - ./docker/rabbitmq/init-acl.mjs:/init-acl.mjs:ro
     command: ['node', '/init-acl.mjs']
@@ -131,7 +127,7 @@ services:
     env_file: ./docker.env
     environment:
       <<: *infra-env
-      RABBITMQ_URL: amqp://gateway_svc:${RABBITMQ_GATEWAY_PASSWORD:?set RABBITMQ_GATEWAY_PASSWORD}@rabbitmq:5672
+      RABBITMQ_URL: amqp://gateway_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
       PORT: '8888'
       NODE_ENV: production
       # Session check (JWT -> third redis): fail closed unless explicitly opened.
@@ -152,10 +148,12 @@ services:
       args:
         GIT_COMMIT: ${USER_GIT_COMMIT:-unknown}
     restart: unless-stopped
-    env_file: ../user/docker.env
+    env_file:
+      - path: ../user/docker.env
+        required: false
     environment:
       <<: [*infra-env, *db-env]
-      RABBITMQ_URL: amqp://user_svc:${RABBITMQ_USER_SERVICE_PASSWORD:?set RABBITMQ_USER_SERVICE_PASSWORD}@rabbitmq:5672
+      RABBITMQ_URL: amqp://user_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
       PORT: '4001'
       NODE_ENV: production
     depends_on: *service-deps
@@ -167,10 +165,12 @@ services:
       args:
         GIT_COMMIT: ${TUTOR_GIT_COMMIT:-unknown}
     restart: unless-stopped
-    env_file: ../tutor/docker.env
+    env_file:
+      - path: ../tutor/docker.env
+        required: false
     environment:
       <<: [*infra-env, *db-env]
-      RABBITMQ_URL: amqp://tutor_svc:${RABBITMQ_TUTOR_PASSWORD:?set RABBITMQ_TUTOR_PASSWORD}@rabbitmq:5672
+      RABBITMQ_URL: amqp://tutor_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
       PORT: '4002'
       NODE_ENV: production
     depends_on: *service-deps
@@ -182,10 +182,12 @@ services:
       args:
         GIT_COMMIT: ${THIRD_GIT_COMMIT:-unknown}
     restart: unless-stopped
-    env_file: ../third/docker.env
+    env_file:
+      - path: ../third/docker.env
+        required: false
     environment:
       <<: [*infra-env, *db-env]
-      RABBITMQ_URL: amqp://third_svc:${RABBITMQ_THIRD_PASSWORD:?set RABBITMQ_THIRD_PASSWORD}@rabbitmq:5672
+      RABBITMQ_URL: amqp://third_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
       PORT: '4003'
       NODE_ENV: production
     depends_on: *service-deps
@@ -201,7 +203,9 @@ services:
         GIT_COMMIT: ${UI_GIT_COMMIT:-unknown}
     restart: unless-stopped
     ports: ['127.0.0.1:3000:3000']
-    env_file: ../ui/docker.env
+    env_file:
+      - path: ../ui/docker.env
+        required: false
     depends_on: [gateway]
 
 # ============================================================================

@@ -130,6 +130,14 @@ export const verifyEmailSchema = z.object({
     .uuid({ message: AUTH_MESSAGES.VERIFY_EMAIL_TOKEN_INVALID }),
 });
 
+/** Body of the one-time "set your password" link sent to a new parent (see parent-setup.helper.ts). */
+export const setupParentPasswordSchema = z.object({
+  token: z
+    .string({ message: AUTH_MESSAGES.VERIFY_EMAIL_TOKEN_REQUIRED })
+    .uuid({ message: AUTH_MESSAGES.VERIFY_EMAIL_TOKEN_INVALID }),
+  password: passwordFieldSchema,
+});
+
 /** Accept either `password` or `newPassword` (same meaning). */
 export const resetPasswordSchema = z.preprocess((val) => {
   if (val && typeof val === 'object' && !Array.isArray(val)) {

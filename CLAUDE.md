@@ -244,11 +244,12 @@ The following rule files are loaded as part of these instructions and must be fo
 
 ## Automated Hooks
 
-Configured in `.claude/settings.json` (scripts in `.claude/hooks/`):
+Generic hooks are global, in `~/.claude/settings.json` (scripts in `~/.claude/hooks/`) and apply to
+every project: `guard.py` (asks before `git push`/delete commands) and `format-ts.mjs` (prettier +
+eslint `--fix` on the touched file after Write|Edit). Do not duplicate them here.
 
-- **PreToolUse (Write|Edit)** → `guard-paths.mjs` gates no paths: `drizzle/**` is editable (user decision 2026-11-28; gateway still owns the migration history since 2026-09-28).
-- **PostToolUse (Write|Edit)** → `format-ts.mjs` runs prettier + eslint `--fix` on the
-  touched `.ts/.js` file.
+Gateway-specific, in `.claude/settings.json` (scripts in `.claude/hooks/`):
+
 - **Stop** → `review-skills.mjs` runs after each task that changed `src/`, and asks Claude to
   review/update `.claude/rules/**`, `.claude/skills/**`, and memory (`MEMORY.md` + memory
   files) so they stay in sync with new or changed patterns/facts.

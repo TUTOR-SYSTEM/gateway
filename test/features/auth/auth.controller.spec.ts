@@ -91,7 +91,8 @@ describe('AuthController', () => {
     });
   });
 
-  describe('Facebook OAuth callback', () => {
+  // B3: the Facebook callback handler is commented out in the controller; re-enable with it.
+  describe.skip('Facebook OAuth callback', () => {
     it('forwards the profile to auth.facebookLogin and redirects with tokens', async () => {
       const { send, controller } = setup({
         GOOGLE_OAUTH_REDIRECT_URL: 'https://app.example.com/oauth/callback',
@@ -216,11 +217,12 @@ describe('AuthController', () => {
   });
 
   describe('OAuth entry points', () => {
-    it('googleAuth and facebookAuth send nothing; the guard performs the redirect', () => {
+    it('googleAuth sends nothing; the guard performs the redirect', () => {
       const { send, controller } = setup();
       expect(controller.googleAuth()).toBeUndefined();
-      expect(controller.facebookAuth()).toBeUndefined();
       expect(send).not.toHaveBeenCalled();
     });
+
+    // B3: facebookAuth is commented out in the controller, so its entry point is not tested here.
   });
 });

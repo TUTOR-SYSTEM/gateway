@@ -10,11 +10,11 @@ import { HttpExceptionFilter } from '@packages/filters';
 import { requestContextMiddleware } from '@packages/context/request-context.middleware';
 import { securityHeaders } from '@packages/helpers/security-headers.helper';
 import { logDevConnectivity } from '@packages/helpers/dev-connectivity.helper';
+import { assertRpcKeys } from './features/rabbitmq/rpc-keys.helper';
 
 async function bootstrap() {
-  if (!process.env.RPC_ACTOR_SECRET?.trim()) {
-    throw new Error('RPC_ACTOR_SECRET must be set (shared with user-service)');
-  }
+  // F-27: the gateway needs its pair keys (RPC_KEY_GATEWAY_*); each must be at least 32 characters.
+  assertRpcKeys('gateway');
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
   });

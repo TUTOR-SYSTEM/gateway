@@ -37,6 +37,9 @@ import {
   resetPasswordSchema,
   type ResetPasswordDto,
   ResetPasswordResponseDto,
+  type SetupParentPasswordDto,
+  type SetupParentPasswordResponseDto,
+  setupParentPasswordSchema,
   type VerifyEmailDto,
   type VerifyEmailResponseDto,
   verifyEmailSchema,
@@ -49,10 +52,11 @@ import {
   setRefreshCookie,
 } from '@packages/helpers/refresh-cookie.helper';
 import { ZodValidationPipe } from '@packages/pipes';
-import type { FacebookProfile, GoogleProfile } from '@packages/strategy';
+// import type { FacebookProfile } from '@packages/strategy'; // Facebook login disabled
+import type { GoogleProfile } from '@packages/strategy';
 import {
-  FacebookOAuthCallbackGuard,
-  FacebookOAuthStartGuard,
+  // FacebookOAuthCallbackGuard, // Facebook login disabled
+  // FacebookOAuthStartGuard,
   GoogleOAuthCallbackGuard,
   GoogleOAuthStartGuard,
 } from '@packages/guards/oauth-state.guard';
@@ -60,7 +64,7 @@ import { RmqProducer } from '../rabbitmq/rmq.producer';
 import { ERROR_MESSAGES } from '../../data/constants';
 
 type RequestWithGoogleProfile = Request & { user: GoogleProfile };
-type RequestWithFacebookProfile = Request & { user: FacebookProfile };
+// type RequestWithFacebookProfile = Request & { user: FacebookProfile };
 
 /** Login/refresh bodies never carry the refresh token: it is set as an httpOnly cookie instead. */
 type LoginSessionResponse = Omit<LoginResponseDto, 'refreshToken'>;
@@ -138,7 +142,10 @@ export class AuthController {
             email: { type: 'string', format: 'email' },
             userCode: { type: 'string', nullable: true },
             username: { type: 'string' },
-            mustChangePassword: { type: 'boolean', description: 'true: the user must change the password before using the app' },
+            mustChangePassword: {
+              type: 'boolean',
+              description: 'true: the user must change the password before using the app',
+            },
           },
         },
       },
@@ -201,7 +208,10 @@ export class AuthController {
             email: { type: 'string', format: 'email' },
             userCode: { type: 'string', nullable: true },
             username: { type: 'string' },
-            mustChangePassword: { type: 'boolean', description: 'true: the user must change the password before using the app' },
+            mustChangePassword: {
+              type: 'boolean',
+              description: 'true: the user must change the password before using the app',
+            },
           },
         },
       },
@@ -384,6 +394,34 @@ export class AuthController {
     return this.rmqProducer.send('auth.verifyEmail', verifyEmailDto);
   }
 
+  /** S5 follow-up: a new parent chooses their password through the one-time link from the mail. */
+  @Public()
+  @Throttle({ short: { limit: 5, ttl: 60000 } })
+  @Post('setup-parent-password')
+  @HttpCode(StatusCodes.OK)
+  @ApiOperation({
+    summary: 'Set password from the parent setup link',
+    description: 'One-time link sent to a parent account created by a tutor or admin',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['token', 'password'],
+      properties: {
+        token: { type: 'string', format: 'uuid' },
+        password: { type: 'string' },
+      },
+    },
+  })
+  @SwaggerResponse({ status: 200, description: 'Password set and email verified' })
+  @SwaggerResponse({ status: 400, description: 'Link invalid, used or expired' })
+  setupParentPassword(
+    @Body(new ZodValidationPipe<SetupParentPasswordDto>(setupParentPasswordSchema))
+    dto: SetupParentPasswordDto,
+  ): Promise<SetupParentPasswordResponseDto> {
+    return this.rmqProducer.send('auth.setupParentPassword', dto);
+  }
+
   @Public()
   @Get('google')
   @UseGuards(GoogleOAuthStartGuard)
@@ -428,50 +466,52 @@ export class AuthController {
     res.redirect(redirectUrl.toString());
   }
 
-  // GET /auth/facebook
-  @Public()
-  @Get('facebook')
-  @UseGuards(FacebookOAuthStartGuard)
-  @ApiOperation({
-    summary: 'Facebook OAuth login',
-    description: 'Redirect to Facebook consent screen for authentication',
-  })
-  @SwaggerResponse({ status: 302, description: 'Redirects to Facebook' })
-  facebookAuth(): void {
-    // Guard redirects to Facebook's consent screen; no body to return.
-  }
-
-  // GET /auth/facebook/callback
-  @Public()
-  @Get('facebook/callback')
-  @UseGuards(FacebookOAuthCallbackGuard)
-  @ApiOperation({
-    summary: 'Facebook OAuth callback',
-    description: 'Handle Facebook OAuth callback and return JWT tokens',
-  })
-  @SwaggerResponse({
-    status: 302,
-    description:
-      'Redirects to the frontend with the access token in the URL fragment (#accessToken=...). The refresh token is set as an httpOnly cookie.',
-  })
-  async facebookAuthCallback(
-    @Req() req: RequestWithFacebookProfile,
-    @Res() res: Response,
-  ): Promise<void> {
-    const { accessToken, refreshToken } = await this.rmqProducer.send<
-      LoginResponseDto,
-      FacebookProfile
-    >('auth.facebookLogin', req.user);
-
-    const redirectBase =
-      this.configService.get<string>('FACEBOOK_OAUTH_REDIRECT_URL') ??
-      this.configService.get<string>('GOOGLE_OAUTH_REDIRECT_URL') ??
-      'http://localhost:3000/oauth/callback';
-    // Refresh token never travels in the URL: it is set as an httpOnly cookie on this response.
-    setRefreshCookie(res, refreshToken, this.configService);
-    const redirectUrl = new URL(redirectBase);
-    redirectUrl.hash = new URLSearchParams({ accessToken }).toString();
-
-    res.redirect(redirectUrl.toString());
-  }
+  // TEMPORARILY DISABLED: Facebook login. Uncomment this block (and the Facebook imports/type
+  // above, FacebookStrategy in auth.module.ts) to re-enable.
+  // // GET /auth/facebook
+  // @Public()
+  // @Get('facebook')
+  // @UseGuards(FacebookOAuthStartGuard)
+  // @ApiOperation({
+  //   summary: 'Facebook OAuth login',
+  //   description: 'Redirect to Facebook consent screen for authentication',
+  // })
+  // @SwaggerResponse({ status: 302, description: 'Redirects to Facebook' })
+  // facebookAuth(): void {
+  //   // Guard redirects to Facebook's consent screen; no body to return.
+  // }
+  //
+  // // GET /auth/facebook/callback
+  // @Public()
+  // @Get('facebook/callback')
+  // @UseGuards(FacebookOAuthCallbackGuard)
+  // @ApiOperation({
+  //   summary: 'Facebook OAuth callback',
+  //   description: 'Handle Facebook OAuth callback and return JWT tokens',
+  // })
+  // @SwaggerResponse({
+  //   status: 302,
+  //   description:
+  //     'Redirects to the frontend with the access token in the URL fragment (#accessToken=...). The refresh token is set as an httpOnly cookie.',
+  // })
+  // async facebookAuthCallback(
+  //   @Req() req: RequestWithFacebookProfile,
+  //   @Res() res: Response,
+  // ): Promise<void> {
+  //   const { accessToken, refreshToken } = await this.rmqProducer.send<
+  //     LoginResponseDto,
+  //     FacebookProfile
+  //   >('auth.facebookLogin', req.user);
+  //
+  //   const redirectBase =
+  //     this.configService.get<string>('FACEBOOK_OAUTH_REDIRECT_URL') ??
+  //     this.configService.get<string>('GOOGLE_OAUTH_REDIRECT_URL') ??
+  //     'http://localhost:3000/oauth/callback';
+  //   // Refresh token never travels in the URL: it is set as an httpOnly cookie on this response.
+  //   setRefreshCookie(res, refreshToken, this.configService);
+  //   const redirectUrl = new URL(redirectBase);
+  //   redirectUrl.hash = new URLSearchParams({ accessToken }).toString();
+  //
+  //   res.redirect(redirectUrl.toString());
+  // }
 }

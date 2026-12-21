@@ -62,3 +62,5 @@ docker.env
 
 # Jev router skill dependencies
 .claude/skills/*/node_modules/
+
+__pycache__/

@@ -26,28 +26,28 @@ const exact = (...names) => `^(${names.join('|')})$`;
 const SERVICES = [
   {
     user: 'gateway_svc',
-    passwordEnv: 'RABBITMQ_GATEWAY_PASSWORD',
+    passwordEnv: 'RABBITMQ_PASSWORD',
     configure: exact('user_queue', 'tutor_queue', 'third_queue'),
     write: DEFAULT_EXCHANGE,
     read: exact(REPLY),
   },
   {
     user: 'user_svc',
-    passwordEnv: 'RABBITMQ_USER_SERVICE_PASSWORD',
+    passwordEnv: 'RABBITMQ_PASSWORD',
     configure: exact('user_queue', 'third_queue'),
     write: DEFAULT_EXCHANGE,
     read: exact('user_queue', REPLY),
   },
   {
     user: 'tutor_svc',
-    passwordEnv: 'RABBITMQ_TUTOR_PASSWORD',
+    passwordEnv: 'RABBITMQ_PASSWORD',
     configure: exact('tutor_queue', 'user_queue', 'third_queue'),
     write: DEFAULT_EXCHANGE,
     read: exact('tutor_queue', REPLY),
   },
   {
     user: 'third_svc',
-    passwordEnv: 'RABBITMQ_THIRD_PASSWORD',
+    passwordEnv: 'RABBITMQ_PASSWORD',
     // third declares its dead-letter exchange and DLQ and binds them (rmq-dead-letter.helper.ts).
     // Binding needs write on the queue and read on the exchange.
     configure: exact('third_queue', 'third_queue\\.dlx', 'third_queue\\.dlq'),

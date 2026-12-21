@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, HttpCode, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Post,
+  Query,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -19,6 +28,17 @@ import {
 } from '@packages/entities/ai-chat';
 import type { JwtGuardUser } from '@packages/guards/jwt-auth.guard';
 import { RmqProducer } from '../rabbitmq/rmq.producer';
+
+/**
+ * B2: the tutor-service AI handlers (`ai.chat`, `ai.history`, `ai.clearHistory`) are commented out
+ * there (paid Claude Agent SDK calls, pending a rate limit and a role check). Until they are back,
+ * the routes answer 503 at once instead of waiting for an RPC timeout. Restore the forwarding calls
+ * below when the handlers are re-enabled.
+ */
+const AI_CHAT_DISABLED = 'AI assistant is temporarily unavailable';
+const aiChatDisabled = (): never => {
+  throw new ServiceUnavailableException(AI_CHAT_DISABLED);
+};
 
 /**
  * Gateway is a thin HTTP edge for the AI assistant (`ai-chat`): validation/guards/Swagger stay,
@@ -49,7 +69,10 @@ export class AiChatController {
     @Body(new ZodValidationPipe<ChatDto>(chatSchema)) dto: ChatDto,
     @CurrentUser() user: JwtGuardUser,
   ) {
-    return this.rmqProducer.send('ai.chat', { userId: user.id, role: user.role, data: dto });
+    void dto;
+    void user;
+    return aiChatDisabled();
+    // return this.rmqProducer.send('ai.chat', { userId: user.id, role: user.role, data: dto });
   }
 
   @Get('history')
@@ -62,7 +85,10 @@ export class AiChatController {
     query: GetHistoryQueryDto,
     @CurrentUser() user: JwtGuardUser,
   ) {
-    return this.rmqProducer.send('ai.history', { userId: user.id, role: user.role, query });
+    void query;
+    void user;
+    return aiChatDisabled();
+    // return this.rmqProducer.send('ai.history', { userId: user.id, role: user.role, query });
   }
 
   @Delete('history')
@@ -70,6 +96,8 @@ export class AiChatController {
   @ApiOperation({ summary: 'Clear AI chat history' })
   @SwaggerResponse({ status: 200, description: 'Chat history cleared' })
   clearHistory(@CurrentUser() user: JwtGuardUser) {
-    return this.rmqProducer.send('ai.clearHistory', { userId: user.id, role: user.role });
+    void user;
+    return aiChatDisabled();
+    // return this.rmqProducer.send('ai.clearHistory', { userId: user.id, role: user.role });
   }
 }

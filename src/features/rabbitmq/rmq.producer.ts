@@ -19,6 +19,7 @@ import {
   hashRpcPayload,
 } from './rpc-actor-signature.helper';
 import { carriesIdentity, sealRpcIdentity } from './rpc-identity.helper';
+import { rpcSecretFor, type RpcService } from './rpc-keys.helper';
 import {
   CORRELATION_ID_HEADER,
   getRequestContext,
@@ -81,12 +82,7 @@ export function withActorSignature<T>(message: T, pattern?: string): T {
           : undefined;
   if (!signsActor && !signsIp && !oauthProvider) return sealIdentityForTarget(message, pattern);
 
-  const secret = process.env.RPC_ACTOR_SECRET?.trim();
-  if (!secret) {
-    throw new Error(
-      'RPC_ACTOR_SECRET must be set to forward an actor or client IP to user-service',
-    );
-  }
+  const secret = rpcSecretFor('gateway', 'user');
   const sigTs = Date.now();
   const signed: Record<string, unknown> = { ...(message as Record<string, unknown>) };
   if (signsActor) {
@@ -138,11 +134,15 @@ function sealIdentityForTarget<T>(message: T, pattern: string | undefined): T {
   if (!pattern) return message;
   if (resolveRmqTarget(pattern) === USER_SERVICE) return message;
   if (!carriesIdentity(message)) return message;
-  const secret = process.env.RPC_ACTOR_SECRET?.trim();
-  if (!secret) {
-    throw new Error('RPC_ACTOR_SECRET must be set to forward a user identity to tutor/third');
-  }
-  return sealRpcIdentity(message, pattern, secret);
+  return sealRpcIdentity(message, pattern, rpcSecretFor('gateway', peerOf(pattern)));
+}
+
+/** The service a pattern is routed to, named as in the per-pair RPC keys (rpc-keys.helper.ts). */
+function peerOf(pattern: string): RpcService {
+  const target = resolveRmqTarget(pattern);
+  if (target === TUTOR_SERVICE) return 'tutor';
+  if (target === THIRD_SERVICE) return 'third';
+  return 'user';
 }
 
 /**
@@ -177,11 +177,11 @@ function withTraceHeaders<T>(
  */
 function withRpcSignature<T>(message: T, pattern: string): T {
   if (!requiresRpcSignature(pattern, message)) return message;
-  const secret = process.env.RPC_ACTOR_SECRET?.trim();
-  if (!secret) {
-    throw new Error(`RPC_ACTOR_SECRET must be set to sign ${pattern}`);
-  }
-  return signRpcMessage(message as object, pattern, secret) as unknown as T;
+  return signRpcMessage(
+    message as object,
+    pattern,
+    rpcSecretFor('gateway', 'third'),
+  ) as unknown as T;
 }
 
 interface RpcErrorPayload {

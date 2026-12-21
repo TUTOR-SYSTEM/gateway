@@ -84,6 +84,7 @@ volumes:
   rabbitmq_data:
 
 networks:
+  # Created here (infra stack is brought up first); the service stacks join it as external.
   tutor-app:
-    external: true
     name: tutor-app
+    driver: bridge

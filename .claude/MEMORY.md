@@ -15,7 +15,8 @@ gateway/
 │   │   ├── auth/                  # → `user` (OAuth Google/Facebook stays here, needs live Response)
 │   │   ├── user/ admin/ student/   # → `user`
 │   │   ├── class/ schedule/ session/ curriculum/ chapter/ lesson/ tuition/ exercise/
-│   │   │   attendance/ dashboard/ report/ ai-chat/   # → `tutor-service`
+│   │   │   attendance/ dashboard/ report/ ai-chat/ course-progress/ tutor-settings/   # → `tutor-service`
+│   │   ├── throttler/ api-routes/   # edge-only (rate limiting per IP; route listing)
 │   │   ├── email/ notification/ redis/ upload/   # → `third-service`
 │   │   └── rabbitmq/              # RmqModule + RmqProducer: one RMQ client per queue
 │   │                              # (user_queue/tutor_queue/third_queue), routed by pattern prefix
@@ -26,16 +27,18 @@ gateway/
 │       ├── filters/               # HttpExceptionFilter (global)
 │       ├── guards/                # JwtAuthGuard (RPC existence check, no local DB), RolesGuard
 │       ├── helpers/                # hashing, JWT
-│       ├── interceptor/           # ResponseInterceptor, ErrorInterceptor, LoggerInterceptor
+│       ├── interceptor/           # ResponseInterceptor, ErrorInterceptor (request logging removed 2026-11-28)
 │       ├── interfaces/            # ApiResponseInterface, UserInterface
 │       ├── pipes/                 # ZodValidationPipe
 │       └── strategy/              # Google/Facebook Passport strategies
 └── test/                          # Jest + Supertest tests
 ```
 
-**No `src/database/`, no Drizzle, no `drizzle/` migrations, no `scripts/` seeds** — those only
-exist in `user`/`tutor-service`/`third-service`. Gateway is a thin RPC-forwarding edge; see
-`CLAUDE.md` and `.claude/rules/nestjs-feature-pattern.md` for the full "why".
+**`src/database/schema.ts` + `drizzle.config.ts` + `drizzle/`** exist since 2026-09-28: gateway is the
+canonical owner of the Drizzle schema/migrations for the shared Postgres DB (CLI-only, `db:*`
+scripts). It has **no `DatabaseModule`, no runtime queries, no seeds** — `user`/`tutor-service`/
+`third-service` own all queries and import the tables from gateway's `./schema` export.
+See `CLAUDE.md` and `.claude/rules/nestjs-feature-pattern.md`.
 
 ## Feature Module Pattern (gateway-specific)
 
@@ -89,7 +92,8 @@ bun compose:up / compose:down            # runs docker-compose.system.yml (full 
 bun podman:up / podman:down / podman:logs
 ```
 
-No `db:*` scripts exist here — gateway has nothing to migrate/seed.
+`bun run db:generate / db:migrate / db:push / db:studio / db:pull` — schema tooling only (needs
+`DATABASE_URL` or `POSTGRES_*`; the running app never connects to Postgres).
 
 ## Environment Variables
 
@@ -102,7 +106,11 @@ No `db:*` scripts exist here — gateway has nothing to migrate/seed.
 | `RABBITMQ_URL` | AMQP URL (local `amqp://admin:admin@localhost:5672`; Railway: RabbitMQ service private URL) |
 | `USER_QUEUE` / `TUTOR_QUEUE` / `THIRD_QUEUE` | Downstream queue names (default `user_queue` / `tutor_queue` / `third_queue`) |
 
-No `POSTGRES_*`/`DATABASE_URL`/`REDIS_*`/mail vars — gateway doesn't read them.
+| `RPC_ACTOR_SECRET` | Required (app refuses to boot); must equal `user`'s — signs actor/IP fields and seals identity |
+| `DATABASE_URL` / `POSTGRES_*` | Read only by `drizzle.config.ts` (db:* CLI), never at runtime |
+
+Production: `RABBITMQ_URL` required; Swagger and `/kafka/*`, `/health/postgres` debug routes are off
+unless `SWAGGER_ENABLED` / `ENABLE_DEBUG_ROUTES=true`. No `REDIS_*`/mail vars — gateway doesn't read them.
 
 ## Code Conventions
 
@@ -140,16 +148,20 @@ debugging. See `ERROR_ANALYSIS.md` and `PRODUCTION_DEBUGGING.md` for diagnostic 
 
 ## Available Skills
 
-`generate-controller`, `generate-db-table`, `generate-entity`, `generate-feature`,
-`generate-module`, `generate-repository`, `generate-service` (gateway-adapted: these generate
-the thin proxy shape, not the full service/repository layering the other 3 services use) —
-plus `add-rpc-endpoint` at `../.claude/skills/` for the cross-repo workflow.
+`generate-controller`, `generate-entity`, `generate-module`, `generate-feature` (gateway-adapted:
+thin proxy shape, no service/repository). `generate-service`/`-repository`/`-db-table` were removed
+(2026-12-20) — that logic belongs in the owning service. Cross-repo: `add-rpc-endpoint` at
+`../.claude/skills/`.
 
 ## Available Agents
 
-`dev.md`, `review.md`, `security.md`, `test.md` — see `.claude/agents/` (rewritten to match the
-no-DB, no-service/repository RPC-proxy architecture; they used to describe Drizzle/service/repo
-layering copied from the other services — fixed).
+`dev.md`, `review.md`, `security.md`, `test.md` in `.claude/agents/`. One-off fix/review agents and
+`orchestrator` were removed (2026-12-20).
+
+## Hooks
+
+Global (in `~/.claude`): `guard.py` (ask on git push/delete), `format-ts.mjs` (prettier+eslint).
+Project: only the Stop hook `review-skills.mjs`. `jev-router` was removed.
 
 ## Rules
 

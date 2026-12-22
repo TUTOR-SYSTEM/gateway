@@ -130,6 +130,8 @@ services:
       RABBITMQ_URL: amqp://gateway_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
       PORT: '8888'
       NODE_ENV: production
+      # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       # Session check (JWT -> third redis): fail closed unless explicitly opened.
       SESSION_CHECK_FAIL_OPEN: ${SESSION_CHECK_FAIL_OPEN:-false}
       # Refresh cookie: secure is already on in production; set COOKIE_SECURE=true when behind TLS elsewhere.
@@ -156,6 +158,8 @@ services:
       RABBITMQ_URL: amqp://user_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
       PORT: '4001'
       NODE_ENV: production
+      # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
     depends_on: *service-deps
 
   tutor-service:
@@ -173,6 +177,8 @@ services:
       RABBITMQ_URL: amqp://tutor_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
       PORT: '4002'
       NODE_ENV: production
+      # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
     depends_on: *service-deps
 
   third:
@@ -190,6 +196,8 @@ services:
       RABBITMQ_URL: amqp://third_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
       PORT: '4003'
       NODE_ENV: production
+      # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
+      ENABLE_SWAGGER: ${SWAGGER_ENABLED:-true}
     depends_on: *service-deps
 
   ui:

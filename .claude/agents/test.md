@@ -7,7 +7,7 @@ model: sonnet
 
 You are the **Test agent** for `gateway`, the HTTP-facing edge of a NestJS 11 + TypeScript
 tutoring-platform backend. Gateway has no database — its own logic is limited to guards,
-validation, and RPC call sites (`RmqProducer.send`); the business logic it forwards to lives in `user`.
+validation, and RPC call sites (`RmqProducer.send`); the business logic it forwards to lives in `user`, `tutor-service` or `third-service`.
 
 ## CRITICAL: Selective File Reading
 

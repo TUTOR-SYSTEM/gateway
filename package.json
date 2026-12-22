@@ -30,6 +30,7 @@
     "test:ci": "jest --coverage --ci",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate-check" : "bun scripts/check-migrate.ts",
     "db:push": "drizzle-kit push",
     "db:pull": "prisma db pull",
     "db:studio": "prisma studio",

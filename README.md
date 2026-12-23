@@ -105,6 +105,7 @@ Authorization: Bearer <access_token>
 - `POST /auth/login/user-code`
 - `POST /auth/refresh`
 - `POST /auth/forgot-password`
+- `POST /auth/resend-verify-email`
 - `GET /auth/google`
 - `GET /auth/google/callback`
 
@@ -146,6 +147,7 @@ Authorization: Bearer <access_token>
 | POST | `/auth/login/user-code` | Public | Login with user code |
 | POST | `/auth/refresh` | Public | Refresh tokens |
 | POST | `/auth/forgot-password` | Public | Request password reset |
+| POST | `/auth/resend-verify-email` | Public | Resend the verification email |
 | POST | `/auth/reset-password` | Bearer | Reset password |
 | GET | `/auth/google` | Public | Google OAuth redirect |
 | GET | `/auth/google/callback` | Public | Google OAuth callback |

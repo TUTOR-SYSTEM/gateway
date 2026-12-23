@@ -3,7 +3,7 @@
 Trạng thái sau một vòng smoke (353 case đọc + auth) và regression (309 case ghi/validation):
 smoke **350/353**, regression **309/309**.
 
-> Rà lại 2026-12-23 (đọc code, không chạy lại bộ test): đã bỏ mục `get-student-code` (gateway gọi `student.generateCode`, `user` đã có handler) và mục `request_logs` (đã xóa toàn bộ log request). Lỗi theo tính năng: [docs/features](docs/features/README.md). Các case dưới đây còn FAIL và được giữ để theo dõi.
+> Rà lại 2026-12-23 (đọc code, không chạy lại bộ test): đã bỏ mục `get-student-code` (gateway gọi `student.generateCode`, `user` đã có handler) và mục `request_logs` (đã xóa toàn bộ log request). Lỗi theo tính năng: [docs/feature-index.md](docs/feature-index.md). Các case dưới đây còn FAIL và được giữ để theo dõi.
 
 ## Smoke còn FAIL
 

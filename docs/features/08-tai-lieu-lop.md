@@ -22,6 +22,15 @@ Người có quyền trên lớp.
 - [`tutor/src/features/class/class.service.ts`](<../../tutor/src/features/class/class.service.ts>)
 - [`tutor/src/database/file-access.service.ts`](<../../tutor/src/database/file-access.service.ts>)
 
+## Module gateway
+
+Controller: [`src/features/class/class.controller.ts`](../../src/features/class/class.controller.ts), [`src/features/upload/upload.controller.ts`](../../src/features/upload/upload.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `GET /classes/:id/materials` | Đã đăng nhập | `class.getMaterials` → `tutor_queue` |
+| `GET /upload/download` | Đã đăng nhập | `exercise.fileAccess` → `tutor_queue`<br>`upload.download` → `third_queue` |
+
 ## Lỗi và rủi ro
 
 ### 08-1. Lộ đề bài của buổi chưa kết thúc

@@ -160,7 +160,7 @@ Entities live in `src/packages/entities/{domain}/` — unchanged despite gateway
 ### Request/Response Flow
 
 1. Request → Global `JwtAuthGuard` (unless `@Public()`) — verifies the JWT locally, then confirms
-   the user has an active session via `rmqProducer.send('redis.get', { key })` (third-service; fails open)
+   the user has an active session via `rmqProducer.send('redis.exists', { key })` (third-service; fails closed with 503 unless `SESSION_CHECK_FAIL_OPEN=true`)
 2. Controller validates body via `ZodValidationPipe` (Zod schema)
 3. Controller → `rmqProducer.send('<pattern>', payload)` → RabbitMQ queue → the owning
    service's `*.rpc.controller.ts` → its (unmodified) `*.service.ts` → its own Postgres
@@ -202,7 +202,9 @@ Entities live in `src/packages/entities/{domain}/` — unchanged despite gateway
 | `PORT`                        | Server port                    | Must be unique per service when running several on one host |
 | `JWT_ACCESS_SECRET`           | Access token secret            | Required (must match `user`'s)       |
 | `JWT_REFRESH_SECRET`          | Refresh token secret           | Required (must match `user`'s)       |
-| `RPC_ACTOR_SECRET`            | HMAC key that signs actor/client-IP fields on RPC calls to `user` | Required, must be identical in `user`'s `.env`; gateway refuses to boot without it |
+| `RPC_KEY_GATEWAY_USER` / `_TUTOR` / `_THIRD` | Per-pair HMAC keys for RPC signatures and identity seals (min 32 chars) | Each must match the peer's `.env`; gateway refuses to boot with no key or a short one |
+| `RPC_ACTOR_SECRET`            | Legacy shared HMAC key, fallback while pair keys roll out | Optional once all pair keys are set |
+| `SESSION_CHECK_FAIL_OPEN`     | Let requests through when the session check itself fails | `false` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_CALLBACK_URL` / `GOOGLE_OAUTH_REDIRECT_URL` | Google OAuth (lives in gateway) | Required for Google login |
 | `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` / `BACKEND_URL` | Facebook OAuth (lives in gateway) | Required for Facebook login |
 | `RABBITMQ_URL`                | RabbitMQ connection URL (local `amqp://admin:admin@localhost:5672`; Railway: RabbitMQ service private URL). Optional if `RABBITMQ_HOST` is set: then built from `RABBITMQ_HOST`, `RABBITMQ_PORT` (5672), `RABBITMQ_USER`/`RABBITMQ_DEFAULT_USER`, `RABBITMQ_PASSWORD`/`RABBITMQ_DEFAULT_PASS`, `RABBITMQ_VHOST` (`/`), `RABBITMQ_TLS=true` (amqps) | `amqp://guest:guest@localhost:5672` |

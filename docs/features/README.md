@@ -1,6 +1,8 @@
 # Review theo feature — Tutor App
 
-Review ngày 2026-12-22 cho 5 repo `gateway`, `user`, `tutor`, `third`, `ui`, chia theo [SPECS.md](../../ui/docs/SPECS.md). Tổng cộng **83 mục**: 16 cao, 33 trung bình, 34 thấp.
+Review ngày 2026-12-22 cho 5 repo `gateway`, `user`, `tutor`, `third`, `ui`, chia theo [SPECS.md](../../ui/docs/SPECS.md). Tổng cộng **87 mục**: 17 cao, 34 trung bình, 36 thấp.
+
+Cập nhật 2026-12-23 (đọc lại code ở nhánh `develop` của cả 5 repo): thêm bảng **Module gateway** (route → quyền → RPC pattern → queue) vào từng file và 4 mục mới: [00-4, 00-5, 00-6](00-nen-tang-rpc-bao-mat.md), [21-3](21-upload-files.md). Các mục 01-1, 04-1, 04-2, 05-1, 06-1, 07-1, 09-1, 10-1, 12-1, 13-1, 16-1, 20-1 được đối chiếu lại với code và vẫn còn. Những mục khác giữ nguyên từ đợt trước, chưa kiểm lại hết.
 
 ## Nên sửa trước
 
@@ -24,12 +26,26 @@ Các mục mức cao, theo thứ tự feature. `04-1`, `04-2`, `06-1`, `12-1`, `
 | [16-1](16-cai-dat-settings.md) | Lưu cài đặt dạy học và thanh toán luôn bị 403 | Đọc code |
 | [19-1](19-thao-luan-chat.md) | Tính năng trong spec chưa dùng được | Đọc code |
 | [20-1](20-bao-cao-reports.md) | Tỷ lệ nộp bài tính cả bài chưa nộp | Đọc code |
+| [21-3](21-upload-files.md) | URL công khai của R2 bỏ qua kiểm quyền tải tệp | Cần xác nhận |
+
+## Bảo mật
+
+| Mục | Mức | Vấn đề |
+|---|---|---|
+| [21-3](21-upload-files.md) | Cao | URL R2 công khai (cần xác nhận cấu hình bucket) |
+| [07-1](07-lop-hoc-classes.md) | Cao | Lộ email, số điện thoại bạn cùng lớp |
+| [10-1](10-diem-danh-attendance.md) | Cao | Học sinh, phụ huynh xem điểm danh cả lớp |
+| [08-1](08-tai-lieu-lop.md) | Trung bình | Lộ đề bài của buổi chưa kết thúc |
+| [01-3](01-xac-thuc-auth.md) | Trung bình | Google sign-in tự tạo tài khoản TUTOR |
+| [05-2](05-nguoi-dung-users.md), [22-1](22-email.md) | Trung bình | Mật khẩu thật gửi qua email |
+| [00-4](00-nen-tang-rpc-bao-mat.md) | Thấp | `GET /redis` chặn thiếu họ khóa nhạy cảm |
+| [00-6](00-nen-tang-rpc-bao-mat.md) | Thấp | `tutor` có thể dùng `guest:guest` ở production |
 
 ## Mục lục
 
 | File | Spec | Cao | TB | Thấp |
 |---|---|---|---|---|
-| [00. Nền tảng: gateway, RPC, bảo mật](00-nen-tang-rpc-bao-mat.md) | SPECS §1, §2 | 0 | 2 | 1 |
+| [00. Nền tảng: gateway, RPC, bảo mật](00-nen-tang-rpc-bao-mat.md) | SPECS §1, §2 | 0 | 3 | 3 |
 | [01. Xác thực](01-xac-thuc-auth.md) | SPECS §4.1 | 1 | 2 | 1 |
 | [02. Tổng quan](02-tong-quan-dashboard.md) | F-A1, F-S1, F-P1 | 0 | 2 | 1 |
 | [03. Quản lý gia sư](03-gia-su-tutors.md) | F-A2 | 1 | 0 | 0 |
@@ -50,7 +66,7 @@ Các mục mức cao, theo thứ tự feature. `04-1`, `04-2`, `06-1`, `12-1`, `
 | [18. Trợ lý AI](18-tro-ly-ai.md) | §4.4 | 0 | 2 | 1 |
 | [19. Thảo luận](19-thao-luan-chat.md) | §4.5 | 1 | 2 | 1 |
 | [20. Báo cáo học tập](20-bao-cao-reports.md) | F-A8 | 1 | 2 | 0 |
-| [21. Tải tệp lên và xuống](21-upload-files.md) | Dùng trong F-T4, F-T5, F-T8, F-S5 | 0 | 1 | 1 |
+| [21. Tải tệp lên và xuống](21-upload-files.md) | Dùng trong F-T4, F-T5, F-T8, F-S5 | 1 | 1 | 1 |
 | [22. Email hệ thống](22-email.md) | Phục vụ §4.1 và tạo tài khoản | 0 | 1 | 1 |
 | [23. Trang nội bộ và mã cũ](23-noi-bo-legacy.md) | F-A9, §6 | 0 | 0 | 2 |
 
@@ -88,3 +104,5 @@ Các mục trong SPECS ghi “đã sửa” nhưng code hiện tại không có 
 | ui | Đạt | 370 đạt, 1 todo |
 
 Test đều đạt nên các lỗi ở đây chưa được test nào phủ. Chưa chạy lint, e2e, hay app thật với database.
+
+Ngày 2026-12-23 chạy lại riêng gateway: typecheck đạt, 472 test đạt, 5 bỏ qua. Bốn repo còn lại không chạy lại.

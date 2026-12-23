@@ -23,7 +23,7 @@ on 2026-09-27.
   downstream service — it adds trace headers, retries with backoff, and turns the responder's
   error payload back into the matching `HttpException`. For user-acting calls (payload carries
   `actorId`/`actorRole`/`actorSid`) or login calls (`clientIp`) it also HMAC-signs those fields with
-  `RPC_ACTOR_SECRET` (`withActorSignature` in `rmq.producer.ts`); the secret must match `user`'s,
+  `RPC_KEY_GATEWAY_USER` (`withActorSignature` in `rmq.producer.ts`; `RPC_ACTOR_SECRET` is the rollout fallback); the key must match `user`'s,
   and every message that names a `userId` or `role` for a non-user queue is also sealed by
   `sealIdentityForTarget` (`rpc-identity.helper.ts`, see conventions.md), which tutor-service and
   third-service verify. The app refuses to boot without the secret (`src/main.ts`). Never inject a raw `ClientProxy` or call

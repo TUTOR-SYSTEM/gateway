@@ -19,6 +19,14 @@ Nội bộ; người dùng chỉ kích hoạt gián tiếp.
 - [`third/src/features/email`](<../../third/src/features/email>)
 - [`user/src/packages/helpers/account-mail.helper.ts`](<../../user/src/packages/helpers/account-mail.helper.ts>)
 
+## Module gateway
+
+Controller: [`src/features/email/email.controller.ts`](../../src/features/email/email.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /emails/test` | ADMIN | `email.test` → `third_queue` |
+
 ## Lỗi và rủi ro
 
 ### 22-1. Email tạo tài khoản chứa mật khẩu thật

@@ -21,7 +21,7 @@ services:
       # Luôn log các lỗi (bao gồm login failed) và các cảnh báo
       - -c
       - log_min_messages=warning
-      # Log chi tiết lỗi xác thực (rất hữu ích để bắt login failed)
+      # Log chi tiết lỗi xác thực (rất hữu ích để bắt login failed)!
       - -c
       - log_min_error_statement=error
       # Tắt phân giải tên miền ngược để log nhanh hơn
@@ -84,7 +84,6 @@ volumes:
   rabbitmq_data:
 
 networks:
-  # Created here (infra stack is brought up first); the service stacks join it as external.
   tutor-app:
+    external: true
     name: tutor-app
-    driver: bridge

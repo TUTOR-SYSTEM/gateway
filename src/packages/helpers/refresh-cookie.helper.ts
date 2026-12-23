@@ -58,3 +58,20 @@ export function readRefreshCookie(req: Request): string | undefined {
   }
   return undefined;
 }
+
+/**
+ * Session id inside the refresh cookie, read without verifying the token. For rate-limit buckets only,
+ * never for authentication: the value can be forged, so a per-IP limit must apply as well.
+ */
+export function readRefreshSessionId(req: Request): string | undefined {
+  const segment = readRefreshCookie(req)?.split('.')[1];
+  if (!segment) return undefined;
+  try {
+    const { sid } = JSON.parse(Buffer.from(segment, 'base64url').toString('utf8')) as {
+      sid?: unknown;
+    };
+    return typeof sid === 'string' && sid.length > 0 && sid.length <= 64 ? sid : undefined;
+  } catch {
+    return undefined;
+  }
+}

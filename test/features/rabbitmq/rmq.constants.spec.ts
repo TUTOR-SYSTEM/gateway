@@ -84,4 +84,8 @@ describe('resolveRmqCallPolicy (GW-07)', () => {
   it('never retries auth.verifyEmail, which consumes a single-use token', () => {
     expect(isIdempotentPattern('auth.verifyEmail')).toBe(false);
   });
+
+  it('never retries auth.verifyResetOtp, which counts a guess', () => {
+    expect(isIdempotentPattern('auth.verifyResetOtp')).toBe(false);
+  });
 });

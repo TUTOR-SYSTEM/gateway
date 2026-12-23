@@ -122,6 +122,46 @@ export const ERROR_TRANSLATIONS = {
     vi: 'Nhập sai mã quá nhiều lần. Vui lòng yêu cầu mã mới',
     en: 'Too many incorrect attempts. Please request a new code',
   },
+  // Thrown by user-service: a code missing here reaches the user untranslated.
+  AUTH_PASSWORD_MAX_BYTES: {
+    vi: 'Mật khẩu quá dài: tối đa 72 byte UTF-8 (có thể ít hơn 72 ký tự nếu có chữ có dấu)',
+    en: 'Password is too long: at most 72 bytes in UTF-8 (fewer than 72 characters if it has accented letters)',
+  },
+  AUTH_ROLE_INVALID: { vi: 'Vai trò không hợp lệ', en: 'Invalid role' },
+  AUTH_TOO_MANY_REQUESTS: {
+    vi: 'Đã gửi quá nhiều yêu cầu cho địa chỉ này, vui lòng thử lại sau 1 giờ',
+    en: 'Too many requests for this address, please try again in an hour',
+  },
+  AUTH_USERNAME_INVALID: { vi: 'Tên đăng nhập không hợp lệ', en: 'Username is invalid' },
+  AUTH_USERNAME_TAKEN: { vi: 'Tên đăng nhập đã được sử dụng', en: 'Username is already taken' },
+  CURRENT_PASSWORD_TOO_MANY_ATTEMPTS: {
+    vi: 'Nhập sai mật khẩu hiện tại quá nhiều lần, vui lòng thử lại sau',
+    en: 'Too many wrong current-password attempts, please try again later',
+  },
+  INVALID_PARENT_SETUP_TOKEN: {
+    vi: 'Liên kết đặt mật khẩu không hợp lệ hoặc đã hết hạn',
+    en: 'Invalid or expired password setup link',
+  },
+  NEW_PASSWORD_MUST_DIFFER: {
+    vi: 'Mật khẩu mới phải khác mật khẩu hiện tại',
+    en: 'New password must be different from the current password',
+  },
+  PASSWORD_CHANGED_SIGN_IN_AGAIN: {
+    vi: 'Mật khẩu đã được đổi, nhưng phiên hiện tại không được gia hạn. Vui lòng đăng nhập lại',
+    en: 'Your password was changed, but this session could not be renewed. Please sign in again',
+  },
+  RESET_OTP_WINDOW_LOCKED: {
+    vi: 'Nhập sai mã quá nhiều lần trong 1 giờ, vui lòng thử lại sau',
+    en: 'Too many wrong codes in the last hour, please try again later',
+  },
+  SECURITY_CHECK_UNAVAILABLE: {
+    vi: 'Hệ thống tạm thời chưa xử lý được yêu cầu, vui lòng thử lại',
+    en: 'The request could not be processed right now, please try again',
+  },
+  TOO_MANY_LOGIN_ATTEMPTS_WAIT: {
+    vi: 'Đăng nhập sai quá nhiều lần, vui lòng thử lại sau {} phút',
+    en: 'Too many failed sign-in attempts, please try again in {} minutes',
+  },
   AUTH_RESET_TOKEN_INVALID: {
     vi: 'Mã đặt lại mật khẩu không hợp lệ',
     en: 'Invalid reset password token',

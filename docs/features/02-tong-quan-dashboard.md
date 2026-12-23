@@ -20,6 +20,14 @@ ADMIN, TUTOR, STUDENT, PARENT; dữ liệu lọc theo role ở `tutor`.
 - [`tutor/src/features/dashboard/dashboard.service.ts`](<../../tutor/src/features/dashboard/dashboard.service.ts>)
 - [`tutor/src/features/dashboard/dashboard.repository.ts`](<../../tutor/src/features/dashboard/dashboard.repository.ts>)
 
+## Module gateway
+
+Controller: [`src/features/dashboard/dashboard.controller.ts`](../../src/features/dashboard/dashboard.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `GET /dashboard/overview` | Đã đăng nhập | `dashboard.overview` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 02-1. Mốc ngày, tuần, tháng theo giờ máy chủ

@@ -23,6 +23,16 @@ Chỉ ADMIN.
 - [`gateway/src/features/admin/admin.controller.ts`](<../../gateway/src/features/admin/admin.controller.ts>)
 - [`gateway/src/packages/entities/admin/admin.schema.ts`](<../../gateway/src/packages/entities/admin/admin.schema.ts>)
 
+## Module gateway
+
+Controller: [`src/features/admin/admin.controller.ts`](../../src/features/admin/admin.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /admin/parents` | ADMIN | `admin.createParent` → `user_queue` |
+| `GET /admin/parents` | ADMIN | `admin.listParents` → `user_queue` |
+| `PUT /admin/parents/:id/password` | ADMIN | `admin.setParentPassword` → `user_queue` |
+
 ## Lỗi và rủi ro
 
 ### 04-1. Thêm phụ huynh từ UI luôn bị 422

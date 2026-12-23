@@ -21,6 +21,16 @@ TUTOR, STUDENT, PARENT; đang tắt.
 - [`gateway/src/features/ai-chat/ai-chat.controller.ts`](<../../gateway/src/features/ai-chat/ai-chat.controller.ts>)
 - [`tutor/src/features/agents/agents.service.ts`](<../../tutor/src/features/agents/agents.service.ts>)
 
+## Module gateway
+
+Controller: [`src/features/ai-chat/ai-chat.controller.ts`](../../src/features/ai-chat/ai-chat.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /ai-chat/chat` | Đã đăng nhập | Không gọi RPC |
+| `GET /ai-chat/history` | Đã đăng nhập | Không gọi RPC |
+| `DELETE /ai-chat/history` | Đã đăng nhập | Không gọi RPC |
+
 ## Lỗi và rủi ro
 
 ### 18-1. Tính năng đã tắt nhưng menu vẫn hiện

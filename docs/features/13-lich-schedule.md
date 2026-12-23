@@ -22,6 +22,20 @@ TUTOR thêm/sửa/xóa; STUDENT/PARENT xem.
 - [`ui/components/schedule/schedule-form-dialog.tsx`](<../../ui/components/schedule/schedule-form-dialog.tsx>)
 - [`tutor/src/features/schedule/schedule.repository.ts`](<../../tutor/src/features/schedule/schedule.repository.ts>)
 
+## Module gateway
+
+Controller: [`src/features/schedule/schedule.controller.ts`](../../src/features/schedule/schedule.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /schedules` | ADMIN, TUTOR | `schedule.create` → `tutor_queue` |
+| `POST /schedules/bulk` | ADMIN, TUTOR | `schedule.createBulk` → `tutor_queue` |
+| `GET /schedules` | Đã đăng nhập | `schedule.getAll` → `tutor_queue` |
+| `GET /schedules/class/:classId` | Đã đăng nhập | `schedule.getByClass` → `tutor_queue` |
+| `GET /schedules/:id` | Đã đăng nhập | `schedule.getById` → `tutor_queue` |
+| `PATCH /schedules/:id` | ADMIN, TUTOR | `schedule.update` → `tutor_queue` |
+| `DELETE /schedules/:id` | ADMIN, TUTOR | `schedule.delete` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 13-1. Lịch của phụ huynh luôn trống

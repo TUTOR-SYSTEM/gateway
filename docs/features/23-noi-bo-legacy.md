@@ -23,6 +23,18 @@ ADMIN hoặc công cụ dev.
 - [`ui/components/flow-request/flow-request.data.ts`](<../../ui/components/flow-request/flow-request.data.ts>)
 - [`ui/hooks/useQuery.hook.ts`](<../../ui/hooks/useQuery.hook.ts>)
 
+## Module gateway
+
+Controller: [`src/features/api-routes/api-routes.controller.ts`](../../src/features/api-routes/api-routes.controller.ts), [`src/features/course-progress/course-progress.controller.ts`](../../src/features/course-progress/course-progress.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `GET /api-routes/catalog` | ADMIN | `apiRoutes.getCatalog` → `tutor_queue` |
+| `GET /api-routes/results` | ADMIN | `apiRoutes.getResults` → `tutor_queue` |
+| `PUT /api-routes/results/:id` | ADMIN | `apiRoutes.saveResult` → `tutor_queue` |
+| `GET /course-progress/results` | Đã đăng nhập | `courseProgress.getResults` → `tutor_queue` |
+| `PUT /course-progress/sync` | Đã đăng nhập | `courseProgress.sync` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 23-1. Báo cáo API gap là tệp tĩnh

@@ -21,6 +21,10 @@ TUTOR, STUDENT, PARENT; đang tắt.
 - [`tutor/src/features/chat/conversation.service.ts`](<../../tutor/src/features/chat/conversation.service.ts>)
 - [`tutor/src/features/chat/message.service.ts`](<../../tutor/src/features/chat/message.service.ts>)
 
+## Module gateway
+
+Gateway chưa có module `chat`: không có controller, không có pattern `chat.*`, không có route trong `rmq.constants.ts`.
+
 ## Lỗi và rủi ro
 
 ### 19-1. Tính năng trong spec chưa dùng được

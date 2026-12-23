@@ -95,8 +95,11 @@ export function resolveRmqCallPolicy(pattern: string): RmqCallPolicy {
 }
 
 /** Read-only method names are safe to retry after a timeout; everything else is a write. */
-/** Patterns that match a read-only prefix but consume single-use state, so a retry is unsafe. */
-const NON_IDEMPOTENT_PATTERNS = new Set(['auth.verifyEmail']);
+/**
+ * Patterns that match a read-only prefix but change state, so a retry is unsafe: `verifyEmail` consumes
+ * its token, `verifyResetOtp` counts a guess.
+ */
+const NON_IDEMPOTENT_PATTERNS = new Set(['auth.verifyEmail', 'auth.verifyResetOtp']);
 
 export function isIdempotentPattern(pattern: string): boolean {
   if (NON_IDEMPOTENT_PATTERNS.has(pattern)) return false;

@@ -165,6 +165,13 @@ describe('registerSchema', () => {
     );
   });
 
+  it('trims the names and rejects one made of spaces only', () => {
+    expect(registerSchema.parse({ ...valid, firstName: ' An ' }).firstName).toBe('An');
+    expect(messagesOf(registerSchema.safeParse({ ...valid, lastName: '   ' }))).toContain(
+      AUTH_MESSAGES.LAST_NAME_REQUIRED,
+    );
+  });
+
   it('rejects a first name longer than 25 characters', () => {
     expect(messagesOf(registerSchema.safeParse({ ...valid, firstName: 'x'.repeat(26) }))).toContain(
       AUTH_MESSAGES.FIRST_NAME_MAX,
@@ -276,24 +283,24 @@ describe('forgotPasswordSchema', () => {
 });
 
 describe('resetPasswordSchema', () => {
-  const email = 'user@example.com';
+  const key = '3f0c1b1e-0000-4000-8000-000000000001';
   const otp = '482931';
   const strong = 'Abcdef1!';
 
   it('accepts a matching password and confirmation', () => {
     expect(
-      resetPasswordSchema.safeParse({ email, otp, password: strong, confirmPassword: strong }).success,
+      resetPasswordSchema.safeParse({ key, otp, password: strong, confirmPassword: strong }).success,
     ).toBe(true);
   });
 
   it('maps newPassword onto password when password is absent', () => {
-    const parsed = resetPasswordSchema.parse({ email, otp, newPassword: strong, confirmPassword: strong });
+    const parsed = resetPasswordSchema.parse({ key, otp, newPassword: strong, confirmPassword: strong });
     expect(parsed).toMatchObject({ password: strong });
   });
 
   it('prefers an explicit password over newPassword when both are sent', () => {
     const parsed = resetPasswordSchema.parse({
-      email, otp,
+      key, otp,
       password: strong,
       newPassword: 'Zyxwvu9@',
       confirmPassword: strong,
@@ -303,7 +310,7 @@ describe('resetPasswordSchema', () => {
 
   it('reports a confirmation mismatch on the confirmPassword path', () => {
     const result = resetPasswordSchema.safeParse({
-      email, otp,
+      key, otp,
       password: strong,
       confirmPassword: 'Different1!',
     });
@@ -321,7 +328,7 @@ describe('resetPasswordSchema', () => {
   it('rejects a missing otp with the otp-required message', () => {
     expect(
       messagesOf(
-        resetPasswordSchema.safeParse({ email, password: strong, confirmPassword: strong }),
+        resetPasswordSchema.safeParse({ key, password: strong, confirmPassword: strong }),
       ),
     ).toContain(AUTH_MESSAGES.OTP_REQUIRED);
   });
@@ -331,7 +338,7 @@ describe('resetPasswordSchema', () => {
       expect(
         messagesOf(
           resetPasswordSchema.safeParse({
-            email,
+            key,
             otp: bad,
             password: strong,
             confirmPassword: strong,
@@ -341,10 +348,10 @@ describe('resetPasswordSchema', () => {
     }
   });
 
-  it('rejects a missing or malformed email', () => {
+  it('needs the request key: an email alone is refused', () => {
     expect(
       resetPasswordSchema.safeParse({
-        email: 'nope',
+        email: 'user@example.com',
         otp,
         password: strong,
         confirmPassword: strong,
@@ -353,7 +360,7 @@ describe('resetPasswordSchema', () => {
   });
 
   it('rejects a missing confirmation with the confirm-required message', () => {
-    expect(messagesOf(resetPasswordSchema.safeParse({ email, otp, password: strong }))).toContain(
+    expect(messagesOf(resetPasswordSchema.safeParse({ key, otp, password: strong }))).toContain(
       AUTH_MESSAGES.CONFIRM_PASSWORD_REQUIRED,
     );
   });
@@ -361,7 +368,7 @@ describe('resetPasswordSchema', () => {
   it('rejects a confirmation shorter than 8 characters', () => {
     expect(
       messagesOf(
-        resetPasswordSchema.safeParse({ email, otp, password: strong, confirmPassword: 'abc' }),
+        resetPasswordSchema.safeParse({ key, otp, password: strong, confirmPassword: 'abc' }),
       ),
     ).toContain(AUTH_MESSAGES.CONFIRM_PASSWORD_MIN);
   });
@@ -369,7 +376,7 @@ describe('resetPasswordSchema', () => {
   it('rejects a confirmation longer than 100 characters', () => {
     expect(
       messagesOf(
-        resetPasswordSchema.safeParse({ email, otp, password: strong, confirmPassword: 'x'.repeat(101) }),
+        resetPasswordSchema.safeParse({ key, otp, password: strong, confirmPassword: 'x'.repeat(101) }),
       ),
     ).toContain(AUTH_MESSAGES.CONFIRM_PASSWORD_MAX);
   });

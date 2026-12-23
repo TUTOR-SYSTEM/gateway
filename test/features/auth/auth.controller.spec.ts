@@ -40,7 +40,9 @@ describe('AuthController', () => {
     it.each([
       ['register', 'auth.register'],
       ['forgotPassword', 'auth.forgotPassword'],
+      ['verifyResetOtp', 'auth.verifyResetOtp'],
       ['resetPassword', 'auth.resetPassword'],
+      ['resendVerifyEmail', 'auth.resendVerifyEmail'],
     ] as const)('%s forwards its body to %s', async (method, pattern) => {
       const { send, controller } = setup();
       send.mockResolvedValue({ ok: true });
@@ -52,6 +54,18 @@ describe('AuthController', () => {
 
       expect(send).toHaveBeenCalledWith(pattern, body);
       expect(result).toEqual({ ok: true });
+    });
+  });
+
+  describe('POST /auth/resend-verify-email', () => {
+    const handler = Object.getOwnPropertyDescriptor(AuthController.prototype, 'resendVerifyEmail')
+      ?.value as object;
+
+    it('is public and limited to 10 requests per minute', () => {
+      expect(Reflect.getMetadata('path', handler)).toBe('resend-verify-email');
+      expect(Reflect.getMetadata(IS_PUBLIC_KEY, handler)).toBe(true);
+      expect(Reflect.getMetadata('THROTTLER:LIMITshort', handler)).toBe(10);
+      expect(Reflect.getMetadata('THROTTLER:TTLshort', handler)).toBe(60000);
     });
   });
 

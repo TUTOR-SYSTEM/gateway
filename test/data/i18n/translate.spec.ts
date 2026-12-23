@@ -71,3 +71,28 @@ describe('toCodeMap', () => {
     expect(toCodeMap({})).toEqual({});
   });
 });
+
+describe('auth codes thrown by user-service', () => {
+  it.each([
+    'AUTH_PASSWORD_MAX_BYTES',
+    'AUTH_ROLE_INVALID',
+    'AUTH_TOO_MANY_REQUESTS',
+    'AUTH_USERNAME_INVALID',
+    'AUTH_USERNAME_TAKEN',
+    'CURRENT_PASSWORD_TOO_MANY_ATTEMPTS',
+    'INVALID_PARENT_SETUP_TOKEN',
+    'NEW_PASSWORD_MUST_DIFFER',
+    'PASSWORD_CHANGED_SIGN_IN_AGAIN',
+    'RESET_OTP_WINDOW_LOCKED',
+    'SECURITY_CHECK_UNAVAILABLE',
+  ])('%s is translated', (code) => {
+    expect(translateMessage(ERROR_TRANSLATIONS, code, 'vi')).not.toBe(code);
+    expect(translateMessage(ERROR_TRANSLATIONS, code, 'en')).not.toBe(code);
+  });
+
+  it('puts the minutes left inside the lockout message', () => {
+    expect(translateMessage(ERROR_TRANSLATIONS, 'TOO_MANY_LOGIN_ATTEMPTS_WAIT: 15', 'vi')).toBe(
+      'Đăng nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút',
+    );
+  });
+});

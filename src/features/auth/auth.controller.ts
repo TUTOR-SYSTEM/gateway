@@ -34,6 +34,12 @@ import {
   type LoginDto,
   type LoginResponseDto,
   type RefreshTokenBodyDto,
+  resendVerifyEmailSchema,
+  type ResendVerifyEmailDto,
+  type ResendVerifyEmailResponseDto,
+  verifyResetOtpSchema,
+  type VerifyResetOtpDto,
+  type VerifyResetOtpResponseDto,
   resetPasswordSchema,
   type ResetPasswordDto,
   ResetPasswordResponseDto,
@@ -66,6 +72,7 @@ import {
   GoogleOAuthStartGuard,
 } from '@packages/guards/oauth-state.guard';
 import { RmqProducer } from '../rabbitmq/rmq.producer';
+import { ThrottleRefresh } from '../throttler/refresh-throttle';
 import { ERROR_MESSAGES } from '../../data/constants';
 
 type RequestWithGoogleProfile = Request & { user: GoogleProfile };
@@ -239,7 +246,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ short: { limit: 10, ttl: 60000 } })
+  @ThrottleRefresh()
   @Post('refresh')
   @HttpCode(StatusCodes.OK)
   @ApiOperation({
@@ -295,16 +302,20 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ short: { limit: 3, ttl: 60000 } })
+  @Throttle({ short: { limit: 10, ttl: 60000 } })
   @Post('forgot-password')
   @HttpCode(StatusCodes.OK)
   @ApiOperation({ summary: 'Forgot password', description: 'Request a password reset email' })
   @ApiBody({
     schema: {
       type: 'object',
-      required: ['email'],
       properties: {
         email: { type: 'string', format: 'email', example: 'user@example.com' },
+        key: {
+          type: 'string',
+          format: 'uuid',
+          description: 'Key from a previous call; resends the code without the email',
+        },
       },
     },
   })
@@ -318,6 +329,40 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ short: { limit: 10, ttl: 60000 } })
+  @Post('verify-otp')
+  @HttpCode(StatusCodes.OK)
+  @ApiOperation({
+    summary: 'Verify reset code',
+    description:
+      'Check the 6-digit reset code before asking for a new password. The code is not used up.',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['key', 'otp'],
+      properties: {
+        key: {
+          type: 'string',
+          format: 'uuid',
+          description: 'Key returned by forgot-password',
+        },
+        otp: { type: 'string', pattern: '^\\d{6}$', example: '482931' },
+      },
+    },
+  })
+  @SwaggerResponse({ status: 200, description: 'Code is correct' })
+  @SwaggerResponse({ status: 400, description: 'Code invalid or expired' })
+  @SwaggerResponse({ status: 429, description: 'Too many attempts' })
+  @ApiResponse({ statusCode: StatusCodes.OK, message: 'Reset code verified' })
+  verifyResetOtp(
+    @Body(new ZodValidationPipe<VerifyResetOtpDto>(verifyResetOtpSchema))
+    dto: VerifyResetOtpDto,
+  ): Promise<VerifyResetOtpResponseDto> {
+    return this.rmqProducer.send('auth.verifyResetOtp', dto);
+  }
+
+  @Public()
   @Throttle({ short: { limit: 5, ttl: 60000 } })
   @Post('/reset-password')
   @HttpCode(StatusCodes.OK)
@@ -328,9 +373,13 @@ export class AuthController {
   @ApiBody({
     schema: {
       type: 'object',
-      required: ['email', 'otp', 'password', 'confirmPassword'],
+      required: ['key', 'otp', 'password', 'confirmPassword'],
       properties: {
-        email: { type: 'string', format: 'email', example: 'user@example.com' },
+        key: {
+          type: 'string',
+          format: 'uuid',
+          description: 'Key returned by forgot-password',
+        },
         otp: {
           type: 'string',
           pattern: '^\\d{6}$',
@@ -398,6 +447,36 @@ export class AuthController {
     verifyEmailDto: VerifyEmailDto,
   ): Promise<VerifyEmailResponseDto> {
     return this.rmqProducer.send('auth.verifyEmail', verifyEmailDto);
+  }
+
+  // Same body as forgot-password. user-service also caps this at 10 mails per address per hour.
+  @Public()
+  @Throttle({ short: { limit: 10, ttl: 60000 } })
+  @Post('resend-verify-email')
+  @HttpCode(StatusCodes.OK)
+  @ApiOperation({
+    summary: 'Resend verification email',
+    description:
+      'Send a new verification link. The answer is the same for every address; only an active, unverified account gets mail.',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['email'],
+      properties: {
+        email: { type: 'string', format: 'email', example: 'user@example.com' },
+      },
+    },
+  })
+  @SwaggerResponse({ status: 200, description: 'Request received' })
+  @SwaggerResponse({ status: 422, description: 'Validation failed' })
+  @SwaggerResponse({ status: 429, description: 'Too many requests' })
+  @ApiResponse({ statusCode: StatusCodes.OK, message: 'Request received' })
+  resendVerifyEmail(
+    @Body(new ZodValidationPipe<ResendVerifyEmailDto>(resendVerifyEmailSchema))
+    dto: ResendVerifyEmailDto,
+  ): Promise<ResendVerifyEmailResponseDto> {
+    return this.rmqProducer.send('auth.resendVerifyEmail', dto);
   }
 
   /** S5 follow-up: a new parent chooses their password through the one-time link from the mail. */

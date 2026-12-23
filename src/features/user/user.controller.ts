@@ -26,7 +26,7 @@ import {
 } from '@nestjs/swagger';
 import { StatusCodes } from 'http-status-codes';
 import { ZodValidationPipe } from '@packages/pipes';
-import { CurrentUser, Roles } from '@packages/decorators';
+import { CurrentUser, Roles, AllowWhileMustChangePassword } from '@packages/decorators';
 import {
   changePasswordSchema,
   getUsersQuerySchema,
@@ -278,6 +278,7 @@ export class UserController {
     });
   }
 
+  @AllowWhileMustChangePassword()
   @Post('change-password')
   @HttpCode(StatusCodes.OK)
   @ApiOperation({

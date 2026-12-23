@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import { BadRequestException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
@@ -101,14 +102,12 @@ describe('UploadController', () => {
 
   it('download asks third-service with userId/role and redirects to the presigned URL', async () => {
     const { controller, send, res } = setup();
-    send
-      .mockResolvedValueOnce({ allowed: true })
-      .mockResolvedValueOnce({
-        url: 'https://r2.example/presigned',
-        expiresIn: 300,
-        contentType: 'application/pdf',
-        filename: 'a.pdf',
-      });
+    send.mockResolvedValueOnce({ allowed: true }).mockResolvedValueOnce({
+      url: 'https://r2.example/presigned',
+      expiresIn: 300,
+      contentType: 'application/pdf',
+      filename: 'a.pdf',
+    });
     await controller.download('uploads/abc.pdf', actor, res);
     expect(send).toHaveBeenNthCalledWith(1, 'exercise.fileAccess', {
       key: 'uploads/abc.pdf',
@@ -128,5 +127,23 @@ describe('UploadController', () => {
     const { controller, send } = setup();
     await controller.delete('uploads/abc.pdf', { role: 'ADMIN' } as never);
     expect(send).toHaveBeenCalledWith('upload.delete', { key: 'uploads/abc.pdf', role: 'ADMIN' });
+  });
+
+  it('download leaves the decision to the owner check when no row grants the file', async () => {
+    const { controller, send } = setup();
+    send
+      .mockResolvedValueOnce({ allowed: false })
+      .mockRejectedValueOnce(new ForbiddenException('PERMISSION_DENIED'));
+    const res = { redirect: jest.fn() } as never;
+    const actor = { id: 'u-2', role: 'STUDENT' } as never;
+    await expect(controller.download('uploads/abc.pdf', actor, res)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(send).toHaveBeenNthCalledWith(2, 'upload.download', {
+      key: 'uploads/abc.pdf',
+      userId: 'u-2',
+      role: 'STUDENT',
+      authorized: false,
+    });
   });
 });

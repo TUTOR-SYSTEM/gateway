@@ -28,7 +28,10 @@ export const getCurriculumsQuerySchema = z.object({
 
 export const lessonFileSchema = z.object({
   name: z.string().min(1, 'File name is required'),
-  url: z.string().url('Invalid URL'),
+  url: z
+    .string()
+    .url('Invalid URL')
+    .refine((v) => /^https?:\/\//i.test(v), 'URL must be http or https'),
   key: z.string().min(1, 'File key is required'),
 });
 
@@ -125,7 +128,11 @@ export const getAssignmentsQuerySchema = z.object({
 
 export const removeLessonFileSchema = z
   .object({
-    url: z.string().url('Invalid URL').optional(),
+    url: z
+      .string()
+      .url('Invalid URL')
+      .refine((v) => /^https?:\/\//i.test(v), 'URL must be http or https')
+      .optional(),
     key: z.string().min(1, 'File key is required').optional(),
   })
   .refine((data) => data.url || data.key, {

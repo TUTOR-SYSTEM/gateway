@@ -1,6 +1,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   Logger,
   ServiceUnavailableException,
@@ -9,7 +10,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { IS_PUBLIC_KEY } from '@packages/decorators';
+import { ALLOW_WHILE_MUST_CHANGE_PASSWORD_KEY, IS_PUBLIC_KEY } from '@packages/decorators';
 import type { Request } from 'express';
 import { getJwtTokensConfig } from '../configs/jwt-sign.config';
 import type { JwtUserRole } from '@packages/helpers';
@@ -26,6 +27,7 @@ export type JwtGuardUser = {
   typ: 'access';
   role: JwtUserRole;
   sid: string;
+  mustChangePassword?: true;
 };
 
 type RequestWithUser = Request & { user?: JwtGuardUser };
@@ -69,6 +71,7 @@ function parseAccessPayload(decoded: unknown): JwtGuardUser {
     typ: 'access',
     role: parseJwtUserRole(o.role),
     sid: o.sid,
+    ...(o.mustChangePassword === true ? { mustChangePassword: true as const } : {}),
   };
 }
 
@@ -158,10 +161,14 @@ export class JwtAuthGuard implements CanActivate {
       }
     }
     if (this.failOpenOnSessionStoreError()) {
-      this.logger.warn(`Session check failed for user ${userId}, failing open (env): ${String(lastError)}`);
+      this.logger.warn(
+        `Session check failed for user ${userId}, failing open (env): ${String(lastError)}`,
+      );
       return true;
     }
-    this.logger.error(`Session check failed for user ${userId}, failing closed: ${String(lastError)}`);
+    this.logger.error(
+      `Session check failed for user ${userId}, failing closed: ${String(lastError)}`,
+    );
     throw new ServiceUnavailableException(ERROR_MESSAGES.SESSION_CHECK_UNAVAILABLE);
   }
 
@@ -195,6 +202,17 @@ export class JwtAuthGuard implements CanActivate {
 
     const payload = parseAccessPayload(decoded);
     request.user = payload;
+
+    // A temporary password only opens the routes that replace it (or end the session).
+    if (
+      payload.mustChangePassword &&
+      !this.reflector.getAllAndOverride<boolean>(ALLOW_WHILE_MUST_CHANGE_PASSWORD_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
+      throw new ForbiddenException(ERROR_MESSAGES.MUST_CHANGE_PASSWORD);
+    }
 
     // Every authenticated request must map to a live session (`session:{sub}:{sid}`). Negative results
     // are never cached, so a revoked session is rejected on the next request.

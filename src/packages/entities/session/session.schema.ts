@@ -10,7 +10,10 @@ export const classSessionStatusEnum = z.enum([
 
 const sessionResourceSchema = z.object({
   name: z.string().min(1, 'Name is required'),
-  url: z.string().url('Invalid URL'),
+  url: z
+    .string()
+    .url('Invalid URL')
+    .refine((v) => /^https?:\/\//i.test(v), 'URL must be http or https'),
   key: z.string().min(1, 'Key is required'),
 });
 

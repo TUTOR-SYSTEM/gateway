@@ -27,6 +27,27 @@ ADMIN: tất cả. TUTOR: học sinh của mình, không xóa.
 - [`gateway/src/packages/entities/student/student.schema.ts`](<../../gateway/src/packages/entities/student/student.schema.ts>)
 - [`user/src/features/student/student.service.ts`](<../../user/src/features/student/student.service.ts>)
 
+## Module gateway
+
+Controller: [`src/features/admin/admin.controller.ts`](../../src/features/admin/admin.controller.ts), [`src/features/student/student.controller.ts`](../../src/features/student/student.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /admin/students` | ADMIN | `admin.createStudent` → `user_queue` |
+| `GET /admin/students` | ADMIN | `admin.listStudents` → `user_queue` |
+| `GET /admin/students/:id` | ADMIN | `admin.getStudent` → `user_queue` |
+| `PUT /admin/students/:id` | ADMIN | `admin.updateStudent` → `user_queue` |
+| `DELETE /admin/students/:id` | ADMIN | `admin.deleteStudent` → `user_queue` |
+| `GET /students/get-student-code` | ADMIN, TUTOR | `student.generateCode` → `user_queue` |
+| `POST /students` | ADMIN, TUTOR | `student.create` → `user_queue` |
+| `GET /students` | ADMIN, TUTOR | `student.findAll` → `user_queue` |
+| `GET /students/parents` | ADMIN, TUTOR | `student.findParents` → `user_queue` |
+| `GET /students/my-children` | PARENT | `student.findChildren` → `user_queue` |
+| `GET /students/:id` | ADMIN, TUTOR | `student.findById` → `user_queue` |
+| `PUT /students/:id/password` | ADMIN, TUTOR | `student.setPassword` → `user_queue` |
+| `PUT /students/:id` | ADMIN, TUTOR | `student.update` → `user_queue` |
+| `DELETE /students/:id` | ADMIN | `student.delete` → `user_queue` |
+
 ## Lỗi và rủi ro
 
 ### 06-1. Bộ lọc theo lớp không có tác dụng

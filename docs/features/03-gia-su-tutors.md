@@ -22,6 +22,19 @@ Chỉ ADMIN.
 - [`gateway/src/features/admin/admin.controller.ts`](<../../gateway/src/features/admin/admin.controller.ts>)
 - [`user/src/features/admin/admin.service.ts`](<../../user/src/features/admin/admin.service.ts>)
 
+## Module gateway
+
+Controller: [`src/features/admin/admin.controller.ts`](../../src/features/admin/admin.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /admin/tutors` | ADMIN | `admin.createTutor` → `user_queue` |
+| `GET /admin/tutors` | ADMIN | `admin.listTutors` → `user_queue` |
+| `GET /admin/tutors/:id` | ADMIN | `admin.getTutor` → `user_queue` |
+| `PUT /admin/tutors/:id` | ADMIN | `admin.updateTutor` → `user_queue` |
+| `PUT /admin/tutors/:id/password` | ADMIN | `admin.setTutorPassword` → `user_queue` |
+| `DELETE /admin/tutors/:id` | ADMIN | `admin.deleteTutor` → `user_queue` |
+
 ## Lỗi và rủi ro
 
 ### 03-1. Xóa gia sư có thể xóa luôn lớp và chương trình

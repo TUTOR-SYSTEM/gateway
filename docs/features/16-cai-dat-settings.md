@@ -24,6 +24,19 @@ Hồ sơ, bảo mật: mọi role. Lớp học, học phí: TUTOR.
 - [`ui/components/settings/profile-panel.tsx`](<../../ui/components/settings/profile-panel.tsx>)
 - [`ui/components/settings/notifications-panel.tsx`](<../../ui/components/settings/notifications-panel.tsx>)
 
+## Module gateway
+
+Controller: [`src/features/tutor-settings/tutor-settings.controller.ts`](../../src/features/tutor-settings/tutor-settings.controller.ts), [`src/features/user/user.controller.ts`](../../src/features/user/user.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `GET /settings/teaching` | ADMIN, TUTOR | `settings.teachingGet` → `tutor_queue` |
+| `PUT /settings/teaching` | ADMIN, TUTOR | `settings.teachingUpdate` → `tutor_queue` |
+| `GET /settings/payment` | ADMIN, TUTOR | `settings.paymentGet` → `tutor_queue` |
+| `PUT /settings/payment` | ADMIN, TUTOR | `settings.paymentUpdate` → `tutor_queue` |
+| `PUT /users` | Đã đăng nhập | `user.updateUser` → `user_queue` |
+| `POST /users/change-password` | Đã đăng nhập | `user.changePassword` → `user_queue` |
+
 ## Lỗi và rủi ro
 
 ### 16-1. Lưu cài đặt dạy học và thanh toán luôn bị 403

@@ -24,6 +24,19 @@ Mọi role xem của mình; ADMIN/TUTOR gửi.
 - [`third/src/features/notification/notification.service.ts`](<../../third/src/features/notification/notification.service.ts>)
 - [`third/src/features/notification/notification.repository.ts`](<../../third/src/features/notification/notification.repository.ts>)
 
+## Module gateway
+
+Controller: [`src/features/notification/notification.controller.ts`](../../src/features/notification/notification.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /notifications` | ADMIN, TUTOR | `notification.create` → `third_queue` |
+| `GET /notifications` | Đã đăng nhập | `notification.getAll` → `third_queue` |
+| `PATCH /notifications/read-all` | Đã đăng nhập | `notification.markAllAsRead` → `third_queue` |
+| `GET /notifications/:id` | Đã đăng nhập | `notification.getById` → `third_queue` |
+| `PATCH /notifications/:id/read` | Đã đăng nhập | `notification.markAsRead` → `third_queue` |
+| `DELETE /notifications/:id` | Đã đăng nhập | `notification.delete` → `third_queue` |
+
 ## Lỗi và rủi ro
 
 ### 17-1. Phụ huynh ít khi nhận thông báo

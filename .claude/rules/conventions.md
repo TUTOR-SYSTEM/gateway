@@ -55,7 +55,7 @@
   — when the RPC error payload carried one through. See `[[rmq-rpc-plumbing]]` memory for the
   full mechanism (`RmqRecord` headers, the sibling repos' matching `TraceContextInterceptor`
   reading `RmqContext.getMessage().properties.headers`).
-- **RPC identity seal** (2026-11-28): any RPC message carrying `userId` or `role` is sealed with `RPC_ACTOR_SECRET` (`src/features/rabbitmq/rpc-identity.helper.ts`; identical copies in tutor/third `src/packages/helpers/`). The gateway and tutor-service seal in `RmqProducer` (not for `user_queue`, not for `log.*`); tutor-service and third-service verify in `RpcIdentityInterceptor` and reject with 403 otherwise. Any new cross-service call that names a user or role must go through `RmqProducer`, or the receiver rejects it. Deploy order: gateway first, then tutor/third.
+- **RPC identity seal** (2026-11-28): any RPC message carrying `userId` or `role` is sealed with the per-pair key `RPC_KEY_<A>_<B>` (`rpc-keys.helper.ts`; `RPC_ACTOR_SECRET` is the rollout fallback) (`src/features/rabbitmq/rpc-identity.helper.ts`; identical copies in tutor/third `src/packages/helpers/`). The gateway and tutor-service seal in `RmqProducer` (not for `user_queue`, not for `log.*`); tutor-service and third-service verify in `RpcIdentityInterceptor` and reject with 403 otherwise. Any new cross-service call that names a user or role must go through `RmqProducer`, or the receiver rejects it. Deploy order: gateway first, then tutor/third.
 - **RPC timeouts**: `RmqProducer.send()` accepts an optional `timeoutMs` parameter (3rd
   argument, default 10000) applied per attempt via RxJS `timeout()`, plus `maxRetries` (4th,
   default 2). Pass it for
@@ -85,9 +85,10 @@
   logs when debugging production failures — see `ERROR_ANALYSIS.md` and `PRODUCTION_DEBUGGING.md`
   for diagnostic workflows.
 - **Rate limiting**: `ThrottleModule` (`src/features/throttler/`) applies `AppThrottlerGuard`
-  globally, per client IP, with three buckets: `short` 3/s, `medium` 20/10s, `long` 100/min.
-  A route without `@Throttle` (from `@nestjs/throttler`) gets all three, so many users behind one
-  NAT (e.g. a class of students on `POST /auth/login/user-code`) share one bucket and hit 429
+  globally with three buckets. Anonymous requests are keyed by IP (`short` 3/s, `medium` 20/10s,
+  `long` 100/min); authenticated ones by user id (10/s, 60/10s, 300/min).
+  A route without `@Throttle` (from `@nestjs/throttler`) gets all three, so many anonymous users
+  behind one NAT (e.g. a class of students on `POST /auth/login/user-code`) share one bucket and hit 429
   `TOO_MANY_REQUESTS`. `@Throttle({ short: {...} })` overrides **only** the named bucket — the
   other two still apply, so raise all three when a route legitimately needs more. Behind Railway
   `TRUST_PROXY_HOPS` (default 1, `main.ts`) must match the proxy hop count or every client shares

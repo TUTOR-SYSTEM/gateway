@@ -23,6 +23,10 @@ TUTOR xem bảng điểm; STUDENT xem của mình; PARENT xem của con.
 - [`ui/components/practice/parent-portal-view.tsx`](<../../ui/components/practice/parent-portal-view.tsx>)
 - [`ui/lib/services/user.service.ts`](<../../ui/lib/services/user.service.ts>)
 
+## Module gateway
+
+Không có module gateway riêng: màn điểm dùng route của `class`, `session`, `exercise` và `user` (xem file 05, 07, 09, 11).
+
 ## Lỗi và rủi ro
 
 ### 12-1. Bảng điểm của gia sư không bao giờ hiện

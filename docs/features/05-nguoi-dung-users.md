@@ -25,6 +25,22 @@ API cho ADMIN; hồ sơ cá nhân cho mọi role.
 - [`gateway/src/packages/entities/user/user.schema.ts`](<../../gateway/src/packages/entities/user/user.schema.ts>)
 - [`user/src/features/user/user.service.ts`](<../../user/src/features/user/user.service.ts>)
 
+## Module gateway
+
+Controller: [`src/features/user/user.controller.ts`](../../src/features/user/user.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `GET /users` | ADMIN | `user.getUsers` → `user_queue` |
+| `GET /users/detail-user` | Đã đăng nhập | `user.getDetailUser` → `user_queue` |
+| `GET /users/get-by-field` | ADMIN | `user.getUserByField` → `user_queue` |
+| `POST /users` | ADMIN | `user.createUser` → `user_queue` |
+| `PUT /users` | Đã đăng nhập | `user.updateUser` → `user_queue` |
+| `PUT /users/:id` | ADMIN | `user.updateUserByAdmin` → `user_queue` |
+| `PUT /users/:id/status` | ADMIN | `user.updateStatusUser` → `user_queue` |
+| `DELETE /users/:id` | ADMIN | `user.deleteUserByAdmin` → `user_queue` |
+| `POST /users/change-password` | Đã đăng nhập | `user.changePassword` → `user_queue` |
+
 ## Lỗi và rủi ro
 
 ### 05-1. `POST /users` làm mất số điện thoại

@@ -24,6 +24,20 @@ TUTOR quản lý; STUDENT/PARENT xem.
 - [`tutor/src/features/session/session.service.ts`](<../../tutor/src/features/session/session.service.ts>)
 - [`tutor/src/features/session/session.repository.ts`](<../../tutor/src/features/session/session.repository.ts>)
 
+## Module gateway
+
+Controller: [`src/features/session/session.controller.ts`](../../src/features/session/session.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /sessions` | ADMIN, TUTOR | `session.create` → `tutor_queue` |
+| `POST /sessions/bulk` | ADMIN, TUTOR | `session.createBulk` → `tutor_queue` |
+| `GET /sessions` | Đã đăng nhập | `session.getAll` → `tutor_queue` |
+| `GET /sessions/class/:classId` | Đã đăng nhập | `session.getByClass` → `tutor_queue` |
+| `GET /sessions/:id` | Đã đăng nhập | `session.getById` → `tutor_queue` |
+| `PUT /sessions/:id` | ADMIN, TUTOR | `session.update` → `tutor_queue` |
+| `DELETE /sessions/:id` | ADMIN, TUTOR | `session.delete` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 09-1. Phụ huynh luôn nhận danh sách buổi rỗng

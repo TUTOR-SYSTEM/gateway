@@ -21,6 +21,15 @@ TUTOR ghi; STUDENT/PARENT xem của mình hoặc của con.
 - [`ui/components/classes/page/session-detail-page.tsx`](<../../ui/components/classes/page/session-detail-page.tsx>)
 - [`ui/components/classes/page/exercise-submit-page.tsx`](<../../ui/components/classes/page/exercise-submit-page.tsx>)
 
+## Module gateway
+
+Controller: [`src/features/attendance/attendance.controller.ts`](../../src/features/attendance/attendance.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `GET /attendances/session/:sessionId` | Đã đăng nhập | `attendance.getBySession` → `tutor_queue` |
+| `PUT /attendances` | ADMIN, TUTOR | `attendance.upsert` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 10-1. Học sinh và phụ huynh xem được điểm danh cả lớp

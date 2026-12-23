@@ -24,6 +24,29 @@ UI chỉ TUTOR; API ghi cho chủ sở hữu và ADMIN; mọi role đọc đư�
 - [`ui/components/curriculum/page/curriculum-detail-page.tsx`](<../../ui/components/curriculum/page/curriculum-detail-page.tsx>)
 - [`tutor/src/features/curriculum/curriculum.repository.ts`](<../../tutor/src/features/curriculum/curriculum.repository.ts>)
 
+## Module gateway
+
+Controller: [`src/features/chapter/chapter.controller.ts`](../../src/features/chapter/chapter.controller.ts), [`src/features/curriculum/curriculum.controller.ts`](../../src/features/curriculum/curriculum.controller.ts), [`src/features/lesson/lesson.controller.ts`](../../src/features/lesson/lesson.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /chapters/:curriculumId` | ADMIN, TUTOR | `chapter.create` → `tutor_queue` |
+| `GET /chapters` | Đã đăng nhập | `chapter.getAll` → `tutor_queue` |
+| `GET /chapters/:id` | Đã đăng nhập | `chapter.getById` → `tutor_queue` |
+| `PUT /chapters/:id` | ADMIN, TUTOR | `chapter.update` → `tutor_queue` |
+| `DELETE /chapters/:id` | ADMIN, TUTOR | `chapter.delete` → `tutor_queue` |
+| `GET /curriculum/generate-code` | Đã đăng nhập | `curriculum.generateCode` → `tutor_queue` |
+| `POST /curriculum` | ADMIN, TUTOR | `curriculum.create` → `tutor_queue` |
+| `GET /curriculum` | Đã đăng nhập | `curriculum.getAll` → `tutor_queue` |
+| `GET /curriculum/:id` | Đã đăng nhập | `curriculum.getById` → `tutor_queue` |
+| `PUT /curriculum/:id` | ADMIN, TUTOR | `curriculum.update` → `tutor_queue` |
+| `DELETE /curriculum/:id` | ADMIN, TUTOR | `curriculum.delete` → `tutor_queue` |
+| `POST /curriculum/lessons` | ADMIN, TUTOR | `lesson.create` → `tutor_queue` |
+| `GET /curriculum/lessons` | Đã đăng nhập | `lesson.getAll` → `tutor_queue` |
+| `GET /curriculum/lessons/:id` | Đã đăng nhập | `lesson.getById` → `tutor_queue` |
+| `PUT /curriculum/lessons/:id` | ADMIN, TUTOR | `lesson.update` → `tutor_queue` |
+| `DELETE /curriculum/lessons/:id` | ADMIN, TUTOR | `lesson.delete` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 14-1. Khối lớp bị bỏ khi tạo chương trình

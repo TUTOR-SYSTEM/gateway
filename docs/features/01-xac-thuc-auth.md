@@ -26,6 +26,24 @@ Mọi role: đăng nhập, đăng ký, Google, quên/đặt lại mật khẩu, 
 - [`gateway/src/features/auth/auth.controller.ts`](<../../gateway/src/features/auth/auth.controller.ts>)
 - [`user/src/features/auth/auth.service.ts`](<../../user/src/features/auth/auth.service.ts>)
 
+## Module gateway
+
+Controller: [`src/features/auth/auth.controller.ts`](../../src/features/auth/auth.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /auth/register` | Công khai | `auth.register` → `user_queue` |
+| `POST /auth/login` | Công khai | `auth.login` → `user_queue` |
+| `POST /auth/login/user-code` | Công khai | `auth.loginByUserCode` → `user_queue` |
+| `POST /auth/refresh` | Công khai | `auth.refresh` → `user_queue` |
+| `POST /auth/logout` | Đã đăng nhập | `auth.logout` → `user_queue` |
+| `POST /auth/forgot-password` | Công khai | `auth.forgotPassword` → `user_queue` |
+| `POST /auth/reset-password` | Công khai | `auth.resetPassword` → `user_queue` |
+| `POST /auth/verify-email` | Công khai | `auth.verifyEmail` → `user_queue` |
+| `POST /auth/setup-parent-password` | Công khai | `auth.setupParentPassword` → `user_queue` |
+| `GET /auth/google` | Công khai | Không gọi RPC |
+| `GET /auth/google/callback` | Công khai | `auth.googleLogin` → `user_queue` |
+
 ## Lỗi và rủi ro
 
 ### 01-1. Nút đăng nhập Facebook vẫn hiện nhưng route đã tắt

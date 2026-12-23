@@ -44,7 +44,12 @@ import {
   type VerifyEmailResponseDto,
   verifyEmailSchema,
 } from '@packages/entities/auth';
-import { ApiResponse, CurrentUser, Public } from '@packages/decorators';
+import {
+  ApiResponse,
+  CurrentUser,
+  Public,
+  AllowWhileMustChangePassword,
+} from '@packages/decorators';
 import type { JwtGuardUser } from '@packages/guards/jwt-auth.guard';
 import {
   clearRefreshCookie,
@@ -262,6 +267,7 @@ export class AuthController {
   }
 
   @HttpCode(StatusCodes.OK)
+  @AllowWhileMustChangePassword()
   @Post('logout')
   @ApiBearerAuth('access-token')
   @ApiOperation({

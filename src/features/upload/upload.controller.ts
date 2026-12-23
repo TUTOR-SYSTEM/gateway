@@ -2,7 +2,6 @@ import {
   BadRequestException,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   HttpCode,
   Param,
@@ -149,12 +148,17 @@ export class UploadController {
       { allowed: boolean },
       { key: string; userId: string; role: JwtGuardUser['role'] }
     >('exercise.fileAccess', { key, userId: user.id, role: user.role });
-    if (!access?.allowed) throw new ForbiddenException(ERROR_MESSAGES.PERMISSION_DENIED);
-    // 2) third-service presigns (đã được gateway xác thực qua cờ authorized).
+    // 2) Không có dòng dữ liệu nào cấp quyền (vd file vừa upload, chưa gắn vào đâu): third-service
+    //    chỉ cho người upload (owner metadata) hoặc ADMIN, người khác nhận 403.
     const result = await this.rmqProducer.send<
       { url: string; expiresIn: number; contentType: string; filename: string },
       { key: string; userId: string; role: JwtGuardUser['role']; authorized: boolean }
-    >('upload.download', { key, userId: user.id, role: user.role, authorized: true });
+    >('upload.download', {
+      key,
+      userId: user.id,
+      role: user.role,
+      authorized: access?.allowed === true,
+    });
     res.redirect(302, result.url);
   }
 

@@ -25,6 +25,19 @@ TUTOR quản lý; STUDENT/PARENT xem.
 - [`tutor/src/features/tuition/tuition.service.ts`](<../../tutor/src/features/tuition/tuition.service.ts>)
 - [`tutor/src/features/tuition/tuition.repository.ts`](<../../tutor/src/features/tuition/tuition.repository.ts>)
 
+## Module gateway
+
+Controller: [`src/features/tuition/tuition.controller.ts`](../../src/features/tuition/tuition.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /tuitions` | ADMIN, TUTOR | `tuition.create` → `tutor_queue` |
+| `GET /tuitions/summary` | ADMIN, TUTOR | `tuition.getSummary` → `tutor_queue` |
+| `GET /tuitions` | Đã đăng nhập | `tuition.getAll` → `tutor_queue` |
+| `GET /tuitions/:id` | Đã đăng nhập | `tuition.getById` → `tutor_queue` |
+| `PUT /tuitions/:id` | ADMIN, TUTOR | `tuition.update` → `tutor_queue` |
+| `DELETE /tuitions/:id` | ADMIN, TUTOR | `tuition.delete` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 15-1. Tạo hóa đơn PAID không có ngày đóng

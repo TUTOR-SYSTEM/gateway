@@ -22,6 +22,16 @@ Chỉ ADMIN.
 - [`tutor/src/features/report/report.service.ts`](<../../tutor/src/features/report/report.service.ts>)
 - [`tutor/src/features/report/report.repository.ts`](<../../tutor/src/features/report/report.repository.ts>)
 
+## Module gateway
+
+Controller: [`src/features/report/report.controller.ts`](../../src/features/report/report.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `GET /reports/learning/summary` | ADMIN | `report.summary` → `tutor_queue` |
+| `GET /reports/learning/attendance-trend` | ADMIN | `report.attendanceTrend` → `tutor_queue` |
+| `GET /reports/learning/classes` | ADMIN | `report.classList` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 20-1. Tỷ lệ nộp bài tính cả bài chưa nộp

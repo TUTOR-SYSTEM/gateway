@@ -26,6 +26,24 @@ ADMIN: tất cả. TUTOR: lớp của mình. STUDENT/PARENT: xem lớp liên qua
 - [`tutor/src/features/class/class.service.ts`](<../../tutor/src/features/class/class.service.ts>)
 - [`tutor/src/features/class/class.repository.ts`](<../../tutor/src/features/class/class.repository.ts>)
 
+## Module gateway
+
+Controller: [`src/features/class/class.controller.ts`](../../src/features/class/class.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /classes` | ADMIN, TUTOR | `class.create` → `tutor_queue` |
+| `PUT /classes/:id` | ADMIN, TUTOR | `class.update` → `tutor_queue` |
+| `GET /classes/generate-code` | Đã đăng nhập | `class.generateCode` → `tutor_queue` |
+| `GET /classes` | Đã đăng nhập | `class.getAll` → `tutor_queue` |
+| `GET /classes/:id` | Đã đăng nhập | `class.getById` → `tutor_queue` |
+| `POST /classes/:id/students` | ADMIN, TUTOR | `class.addStudents` → `tutor_queue` |
+| `DELETE /classes/:id/students/:studentId` | ADMIN, TUTOR | `class.removeStudent` → `tutor_queue` |
+| `GET /classes/:id/students` | Đã đăng nhập | `class.getStudents` → `tutor_queue` |
+| `GET /classes/:id/materials` | Đã đăng nhập | `class.getMaterials` → `tutor_queue` |
+| `GET /classes/:id/watches` | Đã đăng nhập | `class.getWatch` → `tutor_queue` |
+| `DELETE /classes/:id` | ADMIN, TUTOR | `class.delete` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 07-1. Lộ email và số điện thoại bạn cùng lớp

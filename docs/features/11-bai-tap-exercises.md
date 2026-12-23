@@ -24,6 +24,19 @@ TUTOR giao và chấm; STUDENT nộp; PARENT xem.
 - [`tutor/src/features/exercise/exercise.service.ts`](<../../tutor/src/features/exercise/exercise.service.ts>)
 - [`tutor/src/packages/entities/exercise/exercise.schema.ts`](<../../tutor/src/packages/entities/exercise/exercise.schema.ts>)
 
+## Module gateway
+
+Controller: [`src/features/exercise/exercise.controller.ts`](../../src/features/exercise/exercise.controller.ts)
+
+| Route | Quyền ở gateway | RPC pattern → queue |
+|---|---|---|
+| `POST /exercises` | ADMIN, TUTOR, STUDENT | `exercise.create` → `tutor_queue` |
+| `GET /exercises` | Đã đăng nhập | `exercise.getAll` → `tutor_queue` |
+| `GET /exercises/:id` | Đã đăng nhập | `exercise.getById` → `tutor_queue` |
+| `PATCH /exercises/:id/submit` | Đã đăng nhập | `exercise.submit` → `tutor_queue` |
+| `PATCH /exercises/:id/grade` | ADMIN, TUTOR | `exercise.grade` → `tutor_queue` |
+| `PATCH /exercises/:id/request-resubmit` | ADMIN, TUTOR | `exercise.requestResubmit` → `tutor_queue` |
+
 ## Lỗi và rủi ro
 
 ### 11-1. Gia sư giao bài qua POST bị ghi thành đã nộp

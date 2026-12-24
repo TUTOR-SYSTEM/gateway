@@ -195,6 +195,10 @@ export const ERROR_TRANSLATIONS = {
 
   // Exercise
   EXERCISE_NOT_FOUND: { vi: 'Không tìm thấy bài tập', en: 'Exercise not found' },
+  EXERCISE_NOT_GRADING: {
+    vi: 'Chỉ xoá được bài làm khi gia sư đang chấm bài',
+    en: 'Submitted files can only be deleted while the tutor is grading',
+  },
   EXERCISE_ALREADY_SUBMITTED: {
     vi: 'Bài tập đã được nộp cho buổi học này',
     en: 'Exercise already submitted for this session',
@@ -237,6 +241,10 @@ export const ERROR_TRANSLATIONS = {
   USER_ID_NOT_VALID: { vi: 'userId không hợp lệ', en: 'userId is not valid' },
   CLASS_ID_NOT_VALID: { vi: 'classId không hợp lệ', en: 'classId is not valid' },
   STUDENT_ID_NOT_VALID: { vi: 'studentId không hợp lệ', en: 'studentId is not valid' },
+  NOTIFICATION_NO_RECIPIENT: {
+    vi: 'Thông báo không có người nhận',
+    en: 'Notification has no recipient',
+  },
 
   // Tuition
   TUITION_RECORD_NOT_FOUND: { vi: 'Không tìm thấy hồ sơ học phí', en: 'Tuition record not found' },

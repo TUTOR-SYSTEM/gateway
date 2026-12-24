@@ -56,7 +56,8 @@ owning service's `*.service.ts` behind a `@MessagePattern`. All three downstream
 ## Request/Response Flow
 
 1. Request → Global `JwtAuthGuard` (unless `@Public()`) — verifies JWT locally, then confirms
-   the user has an active session via `rmqProducer.send('redis.get', ...)` (fails open)
+   the user has an active session via `rmqProducer.send('redis.exists', ...)` (fails closed with 503
+   unless `SESSION_CHECK_FAIL_OPEN=true`)
 2. Controller validates body via `ZodValidationPipe`
 3. Controller → `rmqProducer.send('<pattern>', payload)` → RabbitMQ queue → owning service
 4. `ResponseInterceptor` wraps the RPC result the same as a local return value

@@ -163,7 +163,7 @@ export class UploadController {
   }
 
   @UseGuards(RolesGuard)
-  @Roles('ADMIN')
+  @Roles('ADMIN', 'STUDENT')
   @Delete(':key')
   @HttpCode(StatusCodes.OK)
   @ApiOperation({ summary: 'Delete file' })
@@ -171,6 +171,7 @@ export class UploadController {
   @SwaggerResponse({ status: 200, description: 'File deleted' })
   delete(@Param('key') key: string, @CurrentUser() user: JwtGuardUser) {
     assertValidKey(key);
-    return this.rmqProducer.send('upload.delete', { key, role: user.role });
+    // third-service enforces ownership and, for submitted work, the GRADING status.
+    return this.rmqProducer.send('upload.delete', { key, userId: user.id, role: user.role });
   }
 }

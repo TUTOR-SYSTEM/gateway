@@ -36,10 +36,10 @@ describe('UploadController', () => {
     }
   });
 
-  it('delete is ADMIN only; every handler requires authentication', () => {
+  it('delete is ADMIN or STUDENT (third checks ownership/GRADING); every handler requires authentication', () => {
     expect(
       reflector.getAllAndOverride<string[]>(ROLES_KEY, [proto.delete, UploadController]),
-    ).toEqual(['ADMIN']);
+    ).toEqual(['ADMIN', 'STUDENT']);
     for (const h of ['upload', 'uploadMultiple', 'download', 'delete'] as const) {
       expect(reflector.getAllAndOverride(IS_PUBLIC_KEY, [proto[h], UploadController])).toBeFalsy();
     }

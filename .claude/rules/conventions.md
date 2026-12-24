@@ -56,6 +56,10 @@
   full mechanism (`RmqRecord` headers, the sibling repos' matching `TraceContextInterceptor`
   reading `RmqContext.getMessage().properties.headers`).
 - **RPC identity seal** (2026-11-28): any RPC message carrying `userId` or `role` is sealed with the per-pair key `RPC_KEY_<A>_<B>` (`rpc-keys.helper.ts`; `RPC_ACTOR_SECRET` is the rollout fallback) (`src/features/rabbitmq/rpc-identity.helper.ts`; identical copies in tutor/third `src/packages/helpers/`). The gateway and tutor-service seal in `RmqProducer` (not for `user_queue`, not for `log.*`); tutor-service and third-service verify in `RpcIdentityInterceptor` and reject with 403 otherwise. Any new cross-service call that names a user or role must go through `RmqProducer`, or the receiver rejects it. Deploy order: gateway first, then tutor/third.
+- **RPC signature (allow-list, 2026-12-24)**: `email.*` and `upload.owner` always need `rpcSig`;
+  every `redis.*` needs it except reads whose keys are all in `UNSIGNED_READABLE_PREFIXES`, so a new
+  key family is closed by default. `RmqProducer` signs through `requiresRpcSignature`
+  (`src/features/rabbitmq/redis-keys.policy.ts`); the copies in user/tutor/third must change with it.
 - **RPC timeouts**: `RmqProducer.send()` accepts an optional `timeoutMs` parameter (3rd
   argument, default 10000) applied per attempt via RxJS `timeout()`, plus `maxRetries` (4th,
   default 2). Pass it for

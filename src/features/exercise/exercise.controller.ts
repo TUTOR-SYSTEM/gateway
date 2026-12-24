@@ -179,6 +179,24 @@ export class ExerciseController {
 
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'TUTOR')
+  @Patch(':id/start-grading')
+  @HttpCode(StatusCodes.OK)
+  @ApiOperation({
+    summary: 'Start grading a submission',
+    description: 'SUBMITTED -> GRADING; the student may then delete their submitted files',
+  })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
+  @SwaggerResponse({ status: StatusCodes.OK, description: 'Grading started' })
+  startGrading(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtGuardUser) {
+    return this.rmqProducer.send('exercise.startGrading', {
+      userId: user.id,
+      role: user.role,
+      id,
+    });
+  }
+
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'TUTOR')
   @Patch(':id/request-resubmit')
   @HttpCode(StatusCodes.OK)
   @ApiOperation({

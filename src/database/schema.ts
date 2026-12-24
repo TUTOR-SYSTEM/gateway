@@ -49,6 +49,7 @@ export const assignmentStatusEnum = pgEnum('assignment_status', [
 export const exerciseStatusEnum = pgEnum('exercise_status', [
   'ASSIGNED',
   'SUBMITTED',
+  'GRADING',
   'GRADED',
   'RESUBMIT',
 ]);

@@ -36,7 +36,7 @@ on 2026-09-27.
   added there** — an unknown prefix throws at call time instead of silently timing out.
 - **Acting user in write payloads**: pass `userId: user.id` (from `@CurrentUser()`) for every write
   the owning service must authorize — `chapter.create|update|delete`, `lesson.create|update|delete`
-  and `notification.getById|markAsRead|delete` all carry it; without it the service can't enforce
+  `notification.getById|markAsRead|delete`, `upload.delete` and `exercise.startGrading` all carry it; without it the service can't enforce
   ownership. Update schemas must not inherit `.default(...)` through `.partial()` (see tutor's
   `conventions.md`) because gateway forwards the already-parsed DTO.
 - **Message pattern naming**: `<feature>.<methodName>`, matching the method name on the owning

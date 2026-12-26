@@ -85,6 +85,13 @@
       "when": 1796052746997,
       "tag": "0011_consolidate_user_tutor_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798212447466,
+      "tag": "0012_fuzzy_krista_starr",
+      "breakpoints": true
     }
   ]
 }

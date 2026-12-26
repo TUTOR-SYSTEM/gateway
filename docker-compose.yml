@@ -13,6 +13,8 @@ x-infra-env: &infra-env
 
 services:
   gateway:
+    # Trên VPS, deploy.sh đặt SERVICE_IMAGE là image trên Docker Hub.
+    image: ${SERVICE_IMAGE:-tutor-gateway:latest}
     networks: [app-network]
     build:
       context: .

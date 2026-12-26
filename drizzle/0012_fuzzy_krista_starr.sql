@@ -1,0 +1,1 @@
+ALTER TYPE "public"."exercise_status" ADD VALUE 'GRADING' BEFORE 'GRADED';

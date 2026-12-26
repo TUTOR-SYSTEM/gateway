@@ -1,6 +1,6 @@
 # Deploy lên VPS khi có commit trên `develop` (gateway)
 
-- `ci.yaml`: push lên nhánh khác `develop` thì chạy typecheck, lint, test, build.
+- `ci.yml`: mỗi lần push và mỗi pull request thì chạy lint, typecheck, test, build.
 - `cd.yaml` (`Deploy`): push lên `develop` thì build image, push `<dockerhub-username>/tutor-gateway` với tag version và `latest`, gắn git tag `vX.Y.Z`, rồi SSH vào VPS chạy `scripts/deploy.sh`.
 
 ## Chuẩn bị (làm một lần)

@@ -1,9 +1,10 @@
 name: CI
 
+# Lint, typecheck, test and build run on every feature branch push and on every
+# pull request, so a branch must pass them before it can be merged into develop.
 on:
-  pull_request:
   push:
-    branches: [develop]
+  pull_request:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -13,10 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  # Merge request checks: must pass before a PR can be merged into develop.
   lint:
     name: Lint
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,7 +26,6 @@ jobs:
 
   typecheck:
     name: Typecheck
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -38,7 +36,6 @@ jobs:
 
   test:
     name: Test
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,10 +44,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test:ci
 
-  # Runs only after a merge (push) to develop.
   build:
     name: Build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

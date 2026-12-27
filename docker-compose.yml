@@ -24,7 +24,11 @@ services:
     env_file: ./docker.env
     environment:
       <<: *infra-env
-      RABBITMQ_URL: amqp://gateway_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
+      RABBITMQ_USER: gateway_svc
+      # Publish through per-target exchanges; the account may not write to amq.default.
+      RMQ_EXCHANGES: 'true'
+      RABBITMQ_PASSWORD: ${RABBITMQ_GATEWAY_PASSWORD:?set RABBITMQ_GATEWAY_PASSWORD}
+      RABBITMQ_URL: amqp://gateway_svc:${RABBITMQ_GATEWAY_PASSWORD:?set RABBITMQ_GATEWAY_PASSWORD}@rabbitmq:5672
       PORT: '8888'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.

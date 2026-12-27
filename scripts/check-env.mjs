@@ -8,7 +8,7 @@
  *
  * Nội dung kiểm tra:
  *   - Nội suy của compose: REDIS_PASSWORD, POSTGRES_PASSWORD, RABBITMQ_USER/PASSWORD
- *   - main.ts: RPC_ACTOR_SECRET (>= 32 ký tự); JWT_ACCESS_SECRET, JWT_REFRESH_SECRET (khác nhau)
+ *   - main.ts: các khoá RPC_KEY_* (>= 32 ký tự); JWT_ACCESS_SECRET, JWT_REFRESH_SECRET (khác nhau)
  *   - Chỉ cảnh báo: CORS_ORIGINS, OAuth Google/Facebook, placeholder trong production
  *
  * Không bao giờ in giá trị secret — chỉ in tên biến. Biến shell được ưu tiên hơn file.
@@ -25,7 +25,6 @@ const REQUIRED = [
   ['POSTGRES_PASSWORD', 'compose nội suy biến này cho Postgres và DATABASE_URL'],
   ['RABBITMQ_USER', 'compose nội suy biến này; broker đăng nhập bằng credential này'],
   ['RABBITMQ_PASSWORD', 'compose nội suy biến này cho broker và mọi service'],
-  ['RPC_ACTOR_SECRET', 'main.ts từ chối khởi động nếu thiếu secret chia sẻ >= 32 ký tự'],
   ['JWT_ACCESS_SECRET', 'jwt-sign.config ném lỗi khi khởi động nếu thiếu (hoặc đặt JWT_SECRET)'],
   ['JWT_REFRESH_SECRET', 'jwt-sign.config ném lỗi khi khởi động nếu thiếu'],
 ];
@@ -132,9 +131,14 @@ function checkGateway(filePath, displayPath) {
     if (!has(key)) error(key, `đang thiếu (${why})`);
   }
 
-  const rpc = get('RPC_ACTOR_SECRET');
-  if (rpc && rpc.length < MIN_SECRET_LENGTH) {
-    error('RPC_ACTOR_SECRET', `quá ngắn (${rpc.length} ký tự, cần >= ${MIN_SECRET_LENGTH})`);
+  // S-04: one key per service pair; RPC_ACTOR_SECRET only fills in for a pair whose key is unset.
+  for (const key of ['RPC_KEY_GATEWAY_USER', 'RPC_KEY_GATEWAY_TUTOR', 'RPC_KEY_GATEWAY_THIRD', 'RPC_ACTOR_SECRET']) {
+    const value = get(key);
+    if (value && value.length < MIN_SECRET_LENGTH) {
+      error(key, `quá ngắn (${value.length} ký tự, cần >= ${MIN_SECRET_LENGTH})`);
+    } else if (!value && key !== 'RPC_ACTOR_SECRET' && !get('RPC_ACTOR_SECRET')) {
+      error(key, 'đang thiếu (main.ts từ chối khởi động nếu không có khoá RPC)');
+    }
   }
   const access = get('JWT_ACCESS_SECRET') || get('JWT_SECRET');
   const refresh = get('JWT_REFRESH_SECRET');

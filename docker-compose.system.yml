@@ -23,6 +23,8 @@ x-service-deps: &service-deps
   postgres: { condition: service_healthy }
   redis: { condition: service_healthy }
   rabbitmq: { condition: service_healthy }
+  # The *_svc broker accounts must exist before a service connects.
+  rabbitmq-acl: { condition: service_completed_successfully }
 
 services:
   postgres:
@@ -75,7 +77,15 @@ services:
     restart: unless-stopped
     # Loopback only: other services reach redis over app-network; never publish it to the LAN.
     # requirepass: without it any container or host process on the network reads session/OTP keys.
-    command: ['redis-server', '--requirepass', '${REDIS_PASSWORD:?set REDIS_PASSWORD}']
+    # noeviction: evicting keys would drop RPC replay markers and sessions; a full Redis rejects writes.
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-512mb}
+      - --maxmemory-policy
+      - noeviction
     environment:
       REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
     ports: ['127.0.0.1:6379:6379']
@@ -112,6 +122,10 @@ services:
       RABBITMQ_MGMT_URL: http://rabbitmq:15672
       RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}
+      RABBITMQ_GATEWAY_PASSWORD: ${RABBITMQ_GATEWAY_PASSWORD:?set RABBITMQ_GATEWAY_PASSWORD}
+      RABBITMQ_USER_SERVICE_PASSWORD: ${RABBITMQ_USER_SERVICE_PASSWORD:?set RABBITMQ_USER_SERVICE_PASSWORD}
+      RABBITMQ_TUTOR_PASSWORD: ${RABBITMQ_TUTOR_PASSWORD:?set RABBITMQ_TUTOR_PASSWORD}
+      RABBITMQ_THIRD_PASSWORD: ${RABBITMQ_THIRD_PASSWORD:?set RABBITMQ_THIRD_PASSWORD}
     volumes:
       - ./docker/rabbitmq/init-acl.mjs:/init-acl.mjs:ro
     command: ['node', '/init-acl.mjs']
@@ -127,7 +141,12 @@ services:
     env_file: ./docker.env
     environment:
       <<: *infra-env
-      RABBITMQ_URL: amqp://gateway_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
+      # Own broker account: overrides the admin credential that env_file may carry.
+      RABBITMQ_USER: gateway_svc
+      # Publish through per-target exchanges; the account may not write to amq.default.
+      RMQ_EXCHANGES: 'true'
+      RABBITMQ_PASSWORD: ${RABBITMQ_GATEWAY_PASSWORD:?set RABBITMQ_GATEWAY_PASSWORD}
+      RABBITMQ_URL: amqp://gateway_svc:${RABBITMQ_GATEWAY_PASSWORD:?set RABBITMQ_GATEWAY_PASSWORD}@rabbitmq:5672
       PORT: '8888'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
@@ -155,7 +174,12 @@ services:
         required: false
     environment:
       <<: [*infra-env, *db-env]
-      RABBITMQ_URL: amqp://user_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
+      # Own broker account: overrides the admin credential that env_file may carry.
+      RABBITMQ_USER: user_svc
+      # Publish through per-target exchanges; the account may not write to amq.default.
+      RMQ_EXCHANGES: 'true'
+      RABBITMQ_PASSWORD: ${RABBITMQ_USER_SERVICE_PASSWORD:?set RABBITMQ_USER_SERVICE_PASSWORD}
+      RABBITMQ_URL: amqp://user_svc:${RABBITMQ_USER_SERVICE_PASSWORD:?set RABBITMQ_USER_SERVICE_PASSWORD}@rabbitmq:5672
       PORT: '4001'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
@@ -174,7 +198,12 @@ services:
         required: false
     environment:
       <<: [*infra-env, *db-env]
-      RABBITMQ_URL: amqp://tutor_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
+      # Own broker account: overrides the admin credential that env_file may carry.
+      RABBITMQ_USER: tutor_svc
+      # Publish through per-target exchanges; the account may not write to amq.default.
+      RMQ_EXCHANGES: 'true'
+      RABBITMQ_PASSWORD: ${RABBITMQ_TUTOR_PASSWORD:?set RABBITMQ_TUTOR_PASSWORD}
+      RABBITMQ_URL: amqp://tutor_svc:${RABBITMQ_TUTOR_PASSWORD:?set RABBITMQ_TUTOR_PASSWORD}@rabbitmq:5672
       PORT: '4002'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
@@ -193,7 +222,12 @@ services:
         required: false
     environment:
       <<: [*infra-env, *db-env]
-      RABBITMQ_URL: amqp://third_svc:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672
+      # Own broker account: overrides the admin credential that env_file may carry.
+      RABBITMQ_USER: third_svc
+      # Publish through per-target exchanges; the account may not write to amq.default.
+      RMQ_EXCHANGES: 'true'
+      RABBITMQ_PASSWORD: ${RABBITMQ_THIRD_PASSWORD:?set RABBITMQ_THIRD_PASSWORD}
+      RABBITMQ_URL: amqp://third_svc:${RABBITMQ_THIRD_PASSWORD:?set RABBITMQ_THIRD_PASSWORD}@rabbitmq:5672
       PORT: '4003'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.

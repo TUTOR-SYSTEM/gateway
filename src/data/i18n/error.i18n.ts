@@ -195,6 +195,10 @@ export const ERROR_TRANSLATIONS = {
 
   // Exercise
   EXERCISE_NOT_FOUND: { vi: 'Không tìm thấy bài tập', en: 'Exercise not found' },
+  EXERCISE_SUBMISSION_LOCKED: {
+    vi: 'Bài đang chấm hoặc đã chấm — không thể xoá tệp',
+    en: 'The exercise is being graded or already graded — the file cannot be deleted',
+  },
   EXERCISE_NOT_GRADING: {
     vi: 'Chỉ xoá được bài làm khi gia sư đang chấm bài',
     en: 'Submitted files can only be deleted while the tutor is grading',
@@ -348,6 +352,10 @@ export const ERROR_TRANSLATIONS = {
   ACCOUNT_NO_PASSWORD: {
     vi: 'Tài khoản này đăng nhập bằng Google/Facebook, không có mật khẩu',
     en: 'This account signs in with Google or Facebook and has no password',
+  },
+  EMAIL_NOT_VERIFIED: {
+    vi: 'Email chưa được xác minh — vui lòng mở liên kết trong thư xác minh rồi đăng nhập lại',
+    en: 'Email not verified — open the link in the verification mail, then sign in again',
   },
   INVALID_CREDENTIALS: {
     vi: 'Thông tin đăng nhập không đúng',

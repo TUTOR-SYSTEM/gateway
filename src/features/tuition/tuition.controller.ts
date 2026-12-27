@@ -110,6 +110,19 @@ export class TuitionController {
     return this.rmqProducer.send('tuition.getById', { userId: user.id, role: user.role, id });
   }
 
+  @Get(':id/payment-account')
+  @HttpCode(StatusCodes.OK)
+  @ApiOperation({ summary: 'Bank account to pay a tuition record into' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
+  @SwaggerResponse({ status: 200, description: 'Account of the collecting tutor, or null' })
+  getPaymentAccount(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtGuardUser) {
+    return this.rmqProducer.send('tuition.getPaymentAccount', {
+      userId: user.id,
+      role: user.role,
+      id,
+    });
+  }
+
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'TUTOR')
   @Put(':id')

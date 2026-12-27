@@ -116,26 +116,30 @@ export const grades = pgTable('grades', {
 });
 
 // ─── tutor-service: education domain ────────────────────────────────
-export const classes = pgTable('classes', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  name: varchar('name', { length: 255 }).notNull(),
-  code: varchar('code', { length: 50 }).notNull().unique(),
-  subject: varchar('subject', { length: 255 }).notNull(),
-  tuition: numeric('tuition', { precision: 14, scale: 2 }).default('0'),
-  description: text('description'),
-  status: classStatusEnum('status').default('OPEN'),
-  format: sessionFormatEnum('format').notNull().default('ONLINE'),
-  startTime: timestamp('start_time').defaultNow().notNull(),
-  endTime: timestamp('end_time').defaultNow().notNull(),
-  location: text('location'),
-  curriculumId: uuid('curriculum_id').references(() => curriculums.id, { onDelete: 'set null' }),
-  tutorId: uuid('tutor_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  maxStudents: integer('max_students').notNull().default(10),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+export const classes = pgTable(
+  'classes',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    name: varchar('name', { length: 255 }).notNull(),
+    code: varchar('code', { length: 50 }).notNull().unique(),
+    subject: varchar('subject', { length: 255 }).notNull(),
+    tuition: numeric('tuition', { precision: 14, scale: 2 }).default('0'),
+    description: text('description'),
+    status: classStatusEnum('status').default('OPEN'),
+    format: sessionFormatEnum('format').notNull().default('ONLINE'),
+    startTime: timestamp('start_time').defaultNow().notNull(),
+    endTime: timestamp('end_time').defaultNow().notNull(),
+    location: text('location'),
+    curriculumId: uuid('curriculum_id').references(() => curriculums.id, { onDelete: 'set null' }),
+    tutorId: uuid('tutor_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    maxStudents: integer('max_students').notNull().default(10),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [index('classes_tutor_id_idx').on(t.tutorId)],
+);
 
 export const classStudents = pgTable(
   'class_students',
@@ -149,81 +153,96 @@ export const classStudents = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
-  (table) => [uniqueIndex('class_students_unique').on(table.classId, table.studentId)],
+  (table) => [
+    uniqueIndex('class_students_unique').on(table.classId, table.studentId),
+    index('class_students_student_id_idx').on(table.studentId),
+  ],
 );
 
-export const schedules = pgTable('schedules', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  classId: uuid('class_id')
-    .notNull()
-    .references(() => classes.id, { onDelete: 'cascade' }),
-  dayOfWeek: dayOfWeekEnum('day_of_week').notNull(),
-  startTime: varchar('start_time', { length: 5 }).notNull(),
-  endTime: varchar('end_time', { length: 5 }).notNull(),
-  format: sessionFormatEnum('format').notNull().default('ONLINE'),
-  location: text('location'),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+export const schedules = pgTable(
+  'schedules',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    classId: uuid('class_id')
+      .notNull()
+      .references(() => classes.id, { onDelete: 'cascade' }),
+    dayOfWeek: dayOfWeekEnum('day_of_week').notNull(),
+    startTime: varchar('start_time', { length: 5 }).notNull(),
+    endTime: varchar('end_time', { length: 5 }).notNull(),
+    format: sessionFormatEnum('format').notNull().default('ONLINE'),
+    location: text('location'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [index('schedules_class_id_idx').on(t.classId)],
+);
 
-export const sessions = pgTable('class_sessions', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  classId: uuid('class_id')
-    .notNull()
-    .references(() => classes.id, { onDelete: 'cascade' }),
-  lessonId: uuid('lesson_id').references(() => lessons.id, { onDelete: 'set null' }),
-  tutorId: uuid('tutor_id').references(() => users.id, { onDelete: 'set null' }),
-  title: varchar('title', { length: 255 }),
-  description: text('description'),
-  sessionNumber: integer('session_number').notNull(),
-  lessionId: uuid('lession_id').references(() => lessons.id, { onDelete: 'set null' }),
-  theoryUrls: jsonb('theory_urls')
-    .$type<{ name: string; url: string; key: string }[]>()
-    .default([]),
-  exerciseUrls: jsonb('exercise_urls')
-    .$type<{ name: string; url: string; key: string }[]>()
-    .default([]),
-  startAt: timestamp('start_at', {
-    withTimezone: true,
-    mode: 'date',
-  }).notNull(),
-  endAt: timestamp('end_at', {
-    withTimezone: true,
-    mode: 'date',
-  }).notNull(),
-  location: text('location'),
-  status: classSessionStatusEnum('status').default('SCHEDULED').notNull(),
-  note: text('note'),
-  actualStartAt: timestamp('actual_start_at', {
-    withTimezone: true,
-    mode: 'date',
-  }),
-  actualEndAt: timestamp('actual_end_at', {
-    withTimezone: true,
-    mode: 'date',
-  }),
-  objectives: jsonb('objectives').$type<string[]>().default([]),
-  agenda: jsonb('agenda')
-    .$type<{ time: string; title: string; description?: string }[]>()
-    .default([]),
-  exerciseDueAt: timestamp('exercise_due_at', {
-    withTimezone: true,
-    mode: 'date',
-  }),
-  createdAt: timestamp('created_at', {
-    withTimezone: true,
-    mode: 'date',
-  })
-    .defaultNow()
-    .notNull(),
-  updatedAt: timestamp('updated_at', {
-    withTimezone: true,
-    mode: 'date',
-  })
-    .$onUpdate(() => new Date())
-    .defaultNow()
-    .notNull(),
-});
+export const sessions = pgTable(
+  'class_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    classId: uuid('class_id')
+      .notNull()
+      .references(() => classes.id, { onDelete: 'cascade' }),
+    lessonId: uuid('lesson_id').references(() => lessons.id, { onDelete: 'set null' }),
+    tutorId: uuid('tutor_id').references(() => users.id, { onDelete: 'set null' }),
+    title: varchar('title', { length: 255 }),
+    description: text('description'),
+    sessionNumber: integer('session_number').notNull(),
+    lessionId: uuid('lession_id').references(() => lessons.id, { onDelete: 'set null' }),
+    theoryUrls: jsonb('theory_urls')
+      .$type<{ name: string; url: string; key: string }[]>()
+      .default([]),
+    exerciseUrls: jsonb('exercise_urls')
+      .$type<{ name: string; url: string; key: string }[]>()
+      .default([]),
+    startAt: timestamp('start_at', {
+      withTimezone: true,
+      mode: 'date',
+    }).notNull(),
+    endAt: timestamp('end_at', {
+      withTimezone: true,
+      mode: 'date',
+    }).notNull(),
+    location: text('location'),
+    status: classSessionStatusEnum('status').default('SCHEDULED').notNull(),
+    note: text('note'),
+    actualStartAt: timestamp('actual_start_at', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+    actualEndAt: timestamp('actual_end_at', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+    objectives: jsonb('objectives').$type<string[]>().default([]),
+    agenda: jsonb('agenda')
+      .$type<{ time: string; title: string; description?: string }[]>()
+      .default([]),
+    exerciseDueAt: timestamp('exercise_due_at', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+    createdAt: timestamp('created_at', {
+      withTimezone: true,
+      mode: 'date',
+    })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', {
+      withTimezone: true,
+      mode: 'date',
+    })
+      .$onUpdate(() => new Date())
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index('class_sessions_class_id_idx').on(t.classId),
+    index('class_sessions_theory_urls_idx').using('gin', t.theoryUrls.op('jsonb_path_ops')),
+    index('class_sessions_exercise_urls_idx').using('gin', t.exerciseUrls.op('jsonb_path_ops')),
+  ],
+);
 
 export const curriculums = pgTable('curriculums', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -252,24 +271,31 @@ export const chapters = pgTable('chapters', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
-export const lessons = pgTable('lessons', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  curriculumId: uuid('curriculum_id')
-    .notNull()
-    .references(() => curriculums.id, { onDelete: 'cascade' }),
-  chapterId: uuid('chapter_id').references(() => chapters.id, { onDelete: 'set null' }),
-  title: varchar('title', { length: 255 }).notNull(),
-  description: text('description'),
-  theoryUrls: jsonb('theory_urls')
-    .$type<{ name: string; url: string; key: string }[]>()
-    .default([]),
-  exerciseUrls: jsonb('exercise_urls')
-    .$type<{ name: string; url: string; key: string }[]>()
-    .default([]),
-  order: integer('order').default(0),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+export const lessons = pgTable(
+  'lessons',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    curriculumId: uuid('curriculum_id')
+      .notNull()
+      .references(() => curriculums.id, { onDelete: 'cascade' }),
+    chapterId: uuid('chapter_id').references(() => chapters.id, { onDelete: 'set null' }),
+    title: varchar('title', { length: 255 }).notNull(),
+    description: text('description'),
+    theoryUrls: jsonb('theory_urls')
+      .$type<{ name: string; url: string; key: string }[]>()
+      .default([]),
+    exerciseUrls: jsonb('exercise_urls')
+      .$type<{ name: string; url: string; key: string }[]>()
+      .default([]),
+    order: integer('order').default(0),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    index('lessons_theory_urls_idx').using('gin', t.theoryUrls.op('jsonb_path_ops')),
+    index('lessons_exercise_urls_idx').using('gin', t.exerciseUrls.op('jsonb_path_ops')),
+  ],
+);
 
 export const tuitions = pgTable('tuitions', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -361,13 +387,21 @@ export const exercise = pgTable(
       .$type<{ name: string; url: string; key: string }[]>()
       .default([]),
     status: exerciseStatusEnum('status').default('SUBMITTED').notNull(),
+    submittedLate: boolean('submitted_late').default(false).notNull(),
     score: numeric('score', { precision: 5, scale: 2 }),
     comment: text('comment'),
     gradedAt: timestamp('graded_at'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
-  (t) => [uniqueIndex('exercises_session_id_student_id_key').on(t.sessionId, t.studentId)],
+  (t) => [
+    uniqueIndex('exercises_session_id_student_id_key').on(t.sessionId, t.studentId),
+    index('exercises_tutor_id_idx').on(t.tutorId),
+    index('exercises_student_id_idx').on(t.studentId),
+    index('exercises_issue_urls_idx').using('gin', t.issueUrls.op('jsonb_path_ops')),
+    index('exercises_exercise_urls_idx').using('gin', t.exerciseUrls.op('jsonb_path_ops')),
+    index('exercises_answer_key_urls_idx').using('gin', t.answerKeyUrls.op('jsonb_path_ops')),
+  ],
 );
 
 export const conversations = pgTable('conversations', {
@@ -421,44 +455,51 @@ export const messages = pgTable(
 );
 
 // ─── THIRD_SERVICE: notifications, request_logs ─────────────────────
-export const notifications = pgTable('notifications', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  userId: uuid('user_id').references(() => users.id, {
-    onDelete: 'cascade',
-  }),
-  senderId: uuid('sender_id').references(() => users.id, {
-    onDelete: 'set null',
-  }),
-  classId: uuid('class_id').references(() => classes.id, {
-    onDelete: 'cascade',
-  }),
-  studentId: uuid('student_id').references(() => users.id, {
-    onDelete: 'cascade',
-  }),
+export const notifications = pgTable(
+  'notifications',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id').references(() => users.id, {
+      onDelete: 'cascade',
+    }),
+    senderId: uuid('sender_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    classId: uuid('class_id').references(() => classes.id, {
+      onDelete: 'cascade',
+    }),
+    studentId: uuid('student_id').references(() => users.id, {
+      onDelete: 'cascade',
+    }),
 
-  type: notificationTypeEnum('type').notNull(),
+    type: notificationTypeEnum('type').notNull(),
 
-  title: varchar('title', { length: 255 }).notNull(),
-  content: text('content').notNull(),
-  subContent: varchar('sub_content', {
-    length: 255,
-  }),
-  redirectUrl: varchar('redirect_url', {
-    length: 500,
-  }),
-  actionLabel: varchar('action_label', {
-    length: 100,
-  }).default('Xem chi tiết'),
+    title: varchar('title', { length: 255 }).notNull(),
+    content: text('content').notNull(),
+    subContent: varchar('sub_content', {
+      length: 255,
+    }),
+    redirectUrl: varchar('redirect_url', {
+      length: 500,
+    }),
+    actionLabel: varchar('action_label', {
+      length: 100,
+    }).default('Xem chi tiết'),
 
-  actionType: notificationActionEnum('action_type'),
-  isRead: boolean('is_read').default(false).notNull(),
-  readAt: timestamp('read_at'),
-  metadata: jsonb('metadata'),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at')
-    .defaultNow()
-    .$onUpdate(() => new Date()),
-});
+    actionType: notificationActionEnum('action_type'),
+    isRead: boolean('is_read').default(false).notNull(),
+    readAt: timestamp('read_at'),
+    metadata: jsonb('metadata'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index('notifications_user_id_created_at_idx').on(t.userId, t.createdAt.desc()),
+    index('notifications_sender_id_idx').on(t.senderId),
+  ],
+);
 
 // Centralized log of every HTTP request (gateway) and RPC hop (user/tutor-service/
 // third-service), written fire-and-forget by each service's LoggerInterceptor /

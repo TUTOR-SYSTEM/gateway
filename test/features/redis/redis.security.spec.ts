@@ -37,9 +37,16 @@ describe('F-01 gateway RedisController hardening', () => {
     expect(rmq.send).not.toHaveBeenCalled();
   });
 
-  it('forwards non-sensitive keys', async () => {
+  it.each(['cache:foo', 'parent-setup:x', 'ADMIN:x'])('rejects %s outside admin:', async (key) => {
+    await expect((async () => controller.get({ key }))()).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(rmq.send).not.toHaveBeenCalled();
+  });
+
+  it('forwards admin: keys', async () => {
     rmq.send.mockResolvedValue('v');
-    await expect((async () => controller.get({ key: 'cache:foo' }))()).resolves.toBe('v');
-    expect(rmq.send).toHaveBeenCalledWith('redis.get', { key: 'cache:foo' });
+    await expect((async () => controller.get({ key: 'admin:foo' }))()).resolves.toBe('v');
+    expect(rmq.send).toHaveBeenCalledWith('redis.get', { key: 'admin:foo' });
   });
 });

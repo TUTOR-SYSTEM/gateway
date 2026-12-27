@@ -163,7 +163,7 @@ export class UploadController {
   }
 
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'STUDENT')
+  @Roles('ADMIN', 'TUTOR', 'STUDENT')
   @Delete(':key')
   @HttpCode(StatusCodes.OK)
   @ApiOperation({ summary: 'Delete file' })

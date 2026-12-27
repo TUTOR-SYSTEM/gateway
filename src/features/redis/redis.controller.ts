@@ -14,18 +14,8 @@ import { ERROR_MESSAGES } from '../../data/constants';
 import { getRedisQuerySchema, type GetRedisQueryDto } from '@packages/entities/redis';
 import { RmqProducer } from '../rabbitmq/rmq.producer';
 
-/** Key prefixes holding sessions / refresh / reset tokens — never readable over HTTP. */
-const SENSITIVE_KEY_PREFIXES = [
-  'session:',
-  'login-session:',
-  'reset-password:',
-  // Password-reset code hashes and their attempt counters (no colon: covers both key shapes).
-  'reset-password-otp',
-  'refresh:',
-  'refresh-token:',
-  // Single-use email verification tokens ({userId, email}).
-  'verify-email:',
-];
+/** Allow-list, same as third-service's ADMIN routes: no application key is readable over HTTP. */
+const ADMIN_KEY_PREFIX = 'admin:';
 
 /**
  * Gateway is a thin HTTP edge for `redis`: validation/guards/Swagger stay, the handler forwards
@@ -49,8 +39,7 @@ export class RedisController {
   get(
     @Query(new ZodValidationPipe<GetRedisQueryDto>(getRedisQuerySchema)) query: GetRedisQueryDto,
   ) {
-    const lowered = query.key.toLowerCase();
-    if (SENSITIVE_KEY_PREFIXES.some((prefix) => lowered.startsWith(prefix))) {
+    if (!query.key.startsWith(ADMIN_KEY_PREFIX)) {
       throw new ForbiddenException(ERROR_MESSAGES.PERMISSION_DENIED);
     }
     return this.rmqProducer.send('redis.get', { key: query.key });

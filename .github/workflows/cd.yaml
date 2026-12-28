@@ -36,7 +36,7 @@ jobs:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          DEPLOY_KEY_B64: ${{ secrets.DEPLOY_KEY_B64 }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
           # Chỉ in tên biến, không bao giờ in giá trị
@@ -54,7 +54,7 @@ jobs:
             done
           }
           check variable DOCKERHUB_USERNAME
-          check secret DOCKERHUB_TOKEN VPS_HOST VPS_USER VPS_SSH_KEY VPS_KNOWN_HOSTS
+          check secret DOCKERHUB_TOKEN VPS_HOST VPS_USER DEPLOY_KEY_B64 VPS_KNOWN_HOSTS
           if [ "$missing" -gt 0 ]; then
             echo "::error::Thiếu $missing biến cấu hình, dừng trước khi build."
             exit 1
@@ -130,11 +130,13 @@ jobs:
       - name: Cấu hình SSH
         id: ssh_setup
         env:
-          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          DEPLOY_KEY_B64: ${{ secrets.DEPLOY_KEY_B64 }}
           KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
-          install -m 700 -d ~/.ssh
-          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY_B64" | base64 -d > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -lf ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
       # VPS không cần quyền đọc repo: chỉ chép đúng 2 file cần để chạy
@@ -168,7 +170,7 @@ jobs:
           CI_LOG=1 SERVICE_IMAGE="$1" bash scripts/deploy.sh
           REMOTE
           if [ "$rc" -eq 255 ]; then
-            echo "::error title=Lỗi SSH::Không kết nối được VPS. Kiểm tra VPS_HOST, VPS_PORT, VPS_USER, VPS_SSH_KEY, VPS_KNOWN_HOSTS."
+            echo "::error title=Lỗi SSH::Không kết nối được VPS. Kiểm tra VPS_HOST, VPS_PORT, VPS_USER, DEPLOY_KEY_B64, VPS_KNOWN_HOSTS."
           fi
           exit "$rc"
 

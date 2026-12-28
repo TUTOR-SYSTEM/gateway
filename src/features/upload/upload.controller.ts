@@ -37,10 +37,14 @@ import { RmqProducer } from '../rabbitmq/rmq.producer';
 const UPLOAD_KEY_PREFIX = 'uploads/';
 /** Bài nộp của học sinh (third-service lưu vào thư mục này). */
 const SUBMISSION_KEY_PREFIX = 'submissions/';
+/** Ảnh đại diện: mọi người đã đăng nhập đều xem được. */
+const AVATAR_KEY_PREFIX = 'avatars/';
 
 /** Only keys under `uploads/` (the prefix the storage service writes) and without traversal are allowed. */
 function assertValidKey(key: string): void {
-  const validPrefix = key?.startsWith(UPLOAD_KEY_PREFIX) || key?.startsWith(SUBMISSION_KEY_PREFIX);
+  const validPrefix = [UPLOAD_KEY_PREFIX, SUBMISSION_KEY_PREFIX, AVATAR_KEY_PREFIX].some((p) =>
+    key?.startsWith(p),
+  );
   if (!key || !validPrefix || key.includes('..') || key.includes('\\')) {
     throw new BadRequestException(ERROR_MESSAGES.UPLOAD_KEY_INVALID);
   }
@@ -77,11 +81,17 @@ export class UploadController {
     },
   })
   @SwaggerResponse({ status: 201, description: 'File uploaded' })
-  upload(@UploadedFile() file: Express.Multer.File, @CurrentUser() user: JwtGuardUser) {
+  @ApiQuery({ name: 'purpose', required: false, enum: ['avatar'] })
+  upload(
+    @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: JwtGuardUser,
+    @Query('purpose') purpose?: string,
+  ) {
     if (!file) throw new BadRequestException(ERROR_MESSAGES.UPLOAD_FILE_REQUIRED);
     return this.rmqProducer.send('upload.upload', {
       userId: user.id,
       role: user.role,
+      ...(purpose === 'avatar' && { purpose }),
       file: {
         originalname: decodeMulterFilename(file.originalname),
         mimetype: file.mimetype,
@@ -144,10 +154,12 @@ export class UploadController {
     // 1) Quyền theo ngữ cảnh: file thuộc buổi học / bài tập / bài giảng mà user liên quan tới
     //    (gia sư của lớp, học sinh, phụ huynh của học sinh, ADMIN). Kiểm tra ở tutor-service vì
     //    dữ liệu quan hệ nằm ở đó.
-    const access = await this.rmqProducer.send<
-      { allowed: boolean },
-      { key: string; userId: string; role: JwtGuardUser['role'] }
-    >('exercise.fileAccess', { key, userId: user.id, role: user.role });
+    const access = key.startsWith(AVATAR_KEY_PREFIX)
+      ? { allowed: true }
+      : await this.rmqProducer.send<
+          { allowed: boolean },
+          { key: string; userId: string; role: JwtGuardUser['role'] }
+        >('exercise.fileAccess', { key, userId: user.id, role: user.role });
     // 2) Không có dòng dữ liệu nào cấp quyền (vd file vừa upload, chưa gắn vào đâu): third-service
     //    chỉ cho người upload (owner metadata) hoặc ADMIN, người khác nhận 403.
     const result = await this.rmqProducer.send<

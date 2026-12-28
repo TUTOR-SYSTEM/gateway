@@ -146,4 +146,17 @@ describe('UploadController', () => {
       authorized: false,
     });
   });
+
+  it('an avatar is readable without a context check; other folders still ask tutor-service', async () => {
+    const { controller, send, res } = setup();
+    send.mockResolvedValue({ url: 'https://signed' });
+
+    await controller.download('avatars/a.jpg', actor, res);
+    expect(send.mock.calls.map(([pattern]) => pattern)).toEqual(['upload.download']);
+    expect(send.mock.calls[0][1]).toMatchObject({ authorized: true });
+
+    send.mockClear();
+    await controller.download('uploads/a.jpg', actor, res);
+    expect(send.mock.calls[0][0]).toBe('exercise.fileAccess');
+  });
 });

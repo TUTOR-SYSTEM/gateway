@@ -17,7 +17,7 @@ x-infra-env: &infra-env
   THIRD_QUEUE: third_queue
 
 x-db-env: &db-env
-  DATABASE_URL: postgresql://${POSTGRES_USER:-af56f868db2a46029d4d210a342ac046}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-8f78b51c031c426fa58b47f875fec202}
+  DATABASE_URL: postgresql://${POSTGRES_USER:? set POSTGRES_USER}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:? set POSTGRES_DB}
 
 x-service-deps: &service-deps
   postgres: { condition: service_healthy }
@@ -31,8 +31,8 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-8f78b51c031c426fa58b47f875fec202}
-      POSTGRES_USER: ${POSTGRES_USER:-af56f868db2a46029d4d210a342ac046}
+      POSTGRES_DB: ${POSTGRES_DB:? set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:? set POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     # CẬP NHẬT COMMAND TẠI ĐÂY
     command:
@@ -60,7 +60,7 @@ services:
       test:
         [
           'CMD-SHELL',
-          'pg_isready -U ${POSTGRES_USER:-af56f868db2a46029d4d210a342ac046} -d ${POSTGRES_DB:-8f78b51c031c426fa58b47f875fec202}',
+          'pg_isready -U ${POSTGRES_USER: set POSTGRES_USER} -d ${POSTGRES_DB:?set POSTGRES_DB}',
         ]
       interval: 10s
       timeout: 5s
@@ -150,7 +150,7 @@ services:
       PORT: '8888'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
-      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       # Session check (JWT -> third redis): fail closed unless explicitly opened.
       SESSION_CHECK_FAIL_OPEN: ${SESSION_CHECK_FAIL_OPEN:-false}
       # Refresh cookie: secure is already on in production; set COOKIE_SECURE=true when behind TLS elsewhere.
@@ -183,7 +183,7 @@ services:
       PORT: '4001'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
-      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
     depends_on: *service-deps
 
   tutor-service:
@@ -207,7 +207,7 @@ services:
       PORT: '4002'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
-      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
     depends_on: *service-deps
 
   third:
@@ -231,7 +231,7 @@ services:
       PORT: '4003'
       NODE_ENV: production
       # Swagger UI at /api-docs in production; SWAGGER_ENABLED=false in the shell/.env turns it off.
-      ENABLE_SWAGGER: ${SWAGGER_ENABLED:-true}
+      ENABLE_SWAGGER: ${SWAGGER_ENABLED:-false}
     depends_on: *service-deps
 
   ui:

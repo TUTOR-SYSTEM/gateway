@@ -37,7 +37,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-af56f868db2a46029d4d210a342ac046} -d ${POSTGRES_DB:-8f78b51c031c426fa58b47f875fec202}']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:? set POSTGRES_USER} -d ${POSTGRES_DB:? set POSTGRES_DB}']
       interval: 10s
       timeout: 5s
       retries: 5

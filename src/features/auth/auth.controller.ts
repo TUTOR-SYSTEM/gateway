@@ -313,8 +313,23 @@ export class AuthController {
   forgotPassword(
     @Body(new ZodValidationPipe<ForgotPasswordDto>(forgotPasswordSchema))
     forgotPasswordDto: ForgotPasswordDto,
+    @Ip() clientIp: string,
   ): Promise<ForgotPasswordResponseDto> {
-    return this.rmqProducer.send('auth.forgotPassword', forgotPasswordDto);
+    return this.rmqProducer.send('auth.forgotPassword', { ...forgotPasswordDto, clientIp });
+  }
+
+  @Public()
+  @Throttle({ short: { limit: 3, ttl: 60000 } })
+  @Post('resend-verify-email')
+  @HttpCode(StatusCodes.OK)
+  @ApiOperation({ summary: 'Send the email verification link again' })
+  @ApiResponse({ statusCode: StatusCodes.OK, message: 'Request received' })
+  resendVerifyEmail(
+    @Body(new ZodValidationPipe<ForgotPasswordDto>(forgotPasswordSchema))
+    dto: ForgotPasswordDto,
+    @Ip() clientIp: string,
+  ): Promise<ForgotPasswordResponseDto> {
+    return this.rmqProducer.send('auth.resendVerifyEmail', { ...dto, clientIp });
   }
 
   @Public()
@@ -365,8 +380,9 @@ export class AuthController {
   resetPassword(
     @Body(new ZodValidationPipe<ResetPasswordDto>(resetPasswordSchema))
     resetPasswordDto: ResetPasswordDto,
+    @Ip() clientIp: string,
   ): Promise<ResetPasswordResponseDto> {
-    return this.rmqProducer.send('auth.resetPassword', resetPasswordDto);
+    return this.rmqProducer.send('auth.resetPassword', { ...resetPasswordDto, clientIp });
   }
 
   @Public()
